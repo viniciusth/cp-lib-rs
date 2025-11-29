@@ -13,7 +13,7 @@ impl<const MAX_BITS: usize> XorBasis<MAX_BITS> {
 
     pub fn insert(&mut self, mut x: u64) {
         for i in (0..MAX_BITS).rev() {
-            if (self.basis[i] >> i & 1) == 0 {
+            if (x >> i & 1) == 0 {
                 continue;
             }
             if self.basis[i] == 0 {

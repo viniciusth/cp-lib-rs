@@ -93,3 +93,40 @@ impl<T: LazyNodeType + Ord> LazyNode<T> for MaxNode<T> {
         self.max
     }
 }
+
+#[derive(Clone, Copy)]
+pub struct MinNode<T> {
+    min: T,
+    lazy: T,
+}
+
+impl<T: LazyNodeType + Ord> LazyNode<T> for MinNode<T> {
+    fn new() -> Self {
+        Self {
+            min: T::default(),
+            lazy: T::default(),
+        }
+    }
+
+    fn add_update(&mut self, value: T) {
+        self.lazy += value;
+    }
+
+    fn apply_update(&mut self, _l: usize, _r: usize) -> T {
+        self.min += self.lazy;
+        let tmp = self.lazy;
+        self.lazy = T::default();
+        tmp
+    }
+
+    fn merge(&self, other: &Self) -> Self {
+        Self {
+            min: self.min.min(other.min),
+            lazy: T::default(),
+        }
+    }
+
+    fn value(&self) -> T {
+        self.min
+    }
+}
