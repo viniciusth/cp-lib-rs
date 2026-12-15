@@ -13,6 +13,7 @@ macro_rules! questions {
             pub mod $q;
         )*
         paste! {
+          #[derive(Clone, Copy, Debug)]
           pub enum Question {
               $([<$q:upper>]),*
           }
@@ -28,12 +29,12 @@ macro_rules! questions {
 
             pub fn run_solve<I: BufRead, O: Write>(
               &self,
-              input: Scanner<I>,
-              output: BufWriter<O>,
+              mut input: Scanner<I>,
+              mut output: BufWriter<O>,
             ) -> Result<(), Box<dyn Error + 'static>> {
               match self {
                 $(
-                  Question::[<$q:upper>] => $q::solve(input, output),
+                  Question::[<$q:upper>] => $q::run(&mut input, &mut output),
                 )*
               }
             }

@@ -30,10 +30,11 @@ impl FileExpand {
         root: bool,
     ) -> Result<(), Box<dyn Error + 'static>> {
         let path = path.as_ref().to_str().unwrap().to_string();
-        let f = std::fs::read_to_string(path.clone()).or_else(|_| {
+        let raw = std::fs::read_to_string(path.clone()).or_else(|_| {
             // it could be a module file, swap for mod.rs
             std::fs::read_to_string(path.replace(".rs", "/mod.rs"))
         })?;
+        let f = strip_cfg_test(&raw);
         let mut file_without_uses = String::new();
         let mut use_stmts = vec![];
         let mut adding = false;
@@ -181,6 +182,226 @@ pub fn parse_use(line: &str, root: bool) -> (Vec<String>, Vec<String>) {
     (formatted_paths, imports)
 }
 
+/// Removes `#[cfg(test)]` annotated items (such as `mod tests { ... }` or `use ...;`) from `src`.
+fn strip_cfg_test(src: &str) -> String {
+    let b = src.as_bytes();
+    let n = b.len();
+    let mut out = String::with_capacity(n);
+    let mut i = 0;
+
+    while i < n {
+        // Line comment
+        if i + 1 < n && b[i] == b'/' && b[i + 1] == b'/' {
+            let start = i;
+            i += 2;
+            while i < n && b[i] != b'\n' {
+                i += 1;
+            }
+            out.push_str(&src[start..i]);
+            continue;
+        }
+        // Block comment (supports nesting)
+        if i + 1 < n && b[i] == b'/' && b[i + 1] == b'*' {
+            let start = i;
+            i += 2;
+            let mut depth = 1usize;
+            while i < n && depth > 0 {
+                if i + 1 < n && b[i] == b'/' && b[i + 1] == b'*' {
+                    depth += 1;
+                    i += 2;
+                } else if i + 1 < n && b[i] == b'*' && b[i + 1] == b'/' {
+                    depth -= 1;
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            out.push_str(&src[start..i]);
+            continue;
+        }
+        // Raw string literal r#*"..."#*
+        if let Some(end) = skip_raw_string(b, i) {
+            out.push_str(&src[i..end]);
+            i = end;
+            continue;
+        }
+        // Normal/byte string literal
+        if b[i] == b'"' || (i + 1 < n && b[i] == b'b' && b[i + 1] == b'"') {
+            let start = i;
+            i = skip_quoted(b, if b[i] == b'b' { i + 1 } else { i });
+            out.push_str(&src[start..i]);
+            continue;
+        }
+        // Char literal vs lifetime
+        if b[i] == b'\'' {
+            if let Some(end) = skip_char_literal(b, i) {
+                out.push_str(&src[i..end]);
+                i = end;
+                continue;
+            }
+        }
+        // Check for #[cfg(test)]
+        if b[i] == b'#' && i + 1 < n && b[i + 1] == b'[' {
+            if let Some(attr_end) = match_cfg_test_attr(src, i) {
+                i = skip_annotated_item(b, attr_end);
+                while i < n && (b[i] == b' ' || b[i] == b'\t' || b[i] == b'\r' || b[i] == b'\n') {
+                    i += 1;
+                }
+                continue;
+            }
+        }
+
+        let ch = src[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
+}
+
+fn match_cfg_test_attr(src: &str, start: usize) -> Option<usize> {
+    let b = src.as_bytes();
+    let mut i = start + 2;
+    let mut depth = 1usize;
+    while i < b.len() && depth > 0 {
+        if b[i] == b'[' {
+            depth += 1;
+        } else if b[i] == b']' {
+            depth -= 1;
+        }
+        i += 1;
+    }
+    if depth != 0 {
+        return None;
+    }
+    let compact: String = src[start + 2..i - 1].chars().filter(|c| !c.is_whitespace()).collect();
+    (compact == "cfg(test)").then_some(i)
+}
+
+fn skip_annotated_item(b: &[u8], mut i: usize) -> usize {
+    let n = b.len();
+    let mut brace_depth = 0usize;
+    let mut seen_brace = false;
+    while i < n {
+        if i + 1 < n && b[i] == b'/' && b[i + 1] == b'/' {
+            i += 2;
+            while i < n && b[i] != b'\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if i + 1 < n && b[i] == b'/' && b[i + 1] == b'*' {
+            i += 2;
+            let mut d = 1usize;
+            while i < n && d > 0 {
+                if i + 1 < n && b[i] == b'/' && b[i + 1] == b'*' {
+                    d += 1;
+                    i += 2;
+                } else if i + 1 < n && b[i] == b'*' && b[i + 1] == b'/' {
+                    d -= 1;
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            continue;
+        }
+        if let Some(end) = skip_raw_string(b, i) {
+            i = end;
+            continue;
+        }
+        if b[i] == b'"' || (i + 1 < n && b[i] == b'b' && b[i + 1] == b'"') {
+            i = skip_quoted(b, if b[i] == b'b' { i + 1 } else { i });
+            continue;
+        }
+        if b[i] == b'\'' {
+            if let Some(end) = skip_char_literal(b, i) {
+                i = end;
+                continue;
+            }
+        }
+        if b[i] == b'{' {
+            brace_depth += 1;
+            seen_brace = true;
+        } else if b[i] == b'}' && brace_depth > 0 {
+            brace_depth -= 1;
+            if brace_depth == 0 && seen_brace {
+                return i + 1;
+            }
+        } else if b[i] == b';' && brace_depth == 0 {
+            return i + 1;
+        }
+        i += 1;
+    }
+    n
+}
+
+fn skip_quoted(b: &[u8], start: usize) -> usize {
+    let mut i = start + 1;
+    while i < b.len() {
+        if b[i] == b'\\' {
+            i += 2;
+        } else if b[i] == b'"' {
+            return i + 1;
+        } else {
+            i += 1;
+        }
+    }
+    b.len()
+}
+
+fn skip_raw_string(b: &[u8], start: usize) -> Option<usize> {
+    let mut i = start;
+    if i < b.len() && b[i] == b'b' {
+        i += 1;
+    }
+    if i >= b.len() || b[i] != b'r' {
+        return None;
+    }
+    i += 1;
+    let mut hashes = 0usize;
+    while i < b.len() && b[i] == b'#' {
+        hashes += 1;
+        i += 1;
+    }
+    if i >= b.len() || b[i] != b'"' {
+        return None;
+    }
+    i += 1;
+    while i < b.len() {
+        if b[i] == b'"' {
+            let mut k = 0usize;
+            while k < hashes && i + 1 + k < b.len() && b[i + 1 + k] == b'#' {
+                k += 1;
+            }
+            if k == hashes {
+                return Some(i + 1 + hashes);
+            }
+        }
+        i += 1;
+    }
+    Some(b.len())
+}
+
+fn skip_char_literal(b: &[u8], start: usize) -> Option<usize> {
+    let n = b.len();
+    let mut i = start + 1;
+    if i >= n {
+        return None;
+    }
+    if b[i] == b'\\' {
+        i += 2;
+        while i < n && b[i] != b'\'' && b[i] != b'\n' {
+            i += 1;
+        }
+        return (i < n && b[i] == b'\'').then_some(i + 1);
+    }
+    // Single-char literal: `'x'` (UTF-8 char followed immediately by `'`)
+    let s = std::str::from_utf8(&b[i..]).ok()?;
+    let ch = s.chars().next()?;
+    let next = i + ch.len_utf8();
+    (next < n && b[next] == b'\'').then_some(next + 1)
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -214,5 +435,38 @@ mod tests {
         assert_eq!(paths[0], "src/library/geometry/convex_hull.rs");
         assert_eq!(paths[1], "src/library/geometry/point.rs");
         assert_eq!(paths[2], "src/library/io.rs");
+    }
+
+    #[test]
+    fn strips_cfg_test_blocks() {
+        let src = r##"
+use std::collections::HashMap;
+
+pub fn solve(x: i64) -> i64 {
+    let s = "#[cfg(test)] { not stripped }";
+    let _c = '{';
+    x + 1
+}
+
+#[cfg(test)]
+use rand::Rng;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn it_works() {
+        let brace = "}";
+        assert_eq!(solve(1), 2);
+    }
+}
+"##;
+        let out = super::strip_cfg_test(src);
+        assert!(out.contains("pub fn solve"));
+        assert!(out.contains("use std::collections::HashMap;"));
+        assert!(out.contains("#[cfg(test)] { not stripped }"));
+        assert!(!out.contains("use rand::Rng;"));
+        assert!(!out.contains("mod tests"));
+        assert!(!out.contains("it_works"));
     }
 }

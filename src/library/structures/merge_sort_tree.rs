@@ -1,10 +1,12 @@
-struct MergeSortTree {
+/// Static merge sort tree over 0-indexed array.
+/// `query(l, r, x)` returns sum of elements `<= x` in inclusive `[l, r]`. O(log^2 n) per query.
+pub struct MergeSortTree {
     n: usize,
     tree: Vec<Vec<(i64, i64)>>,
 }
 
 impl MergeSortTree {
-    fn new(n: usize, arr: &[i64]) -> Self {
+    pub fn new(n: usize, arr: &[i64]) -> Self {
         let mut tree = vec![vec![]; 4 * n];
         Self::build(0, 0, n - 1, arr, &mut tree);
         Self {
@@ -82,7 +84,26 @@ impl MergeSortTree {
             + self.query_impl(2 * v + 2, m + 1, r, ql, qr, x)
     }
 
-    fn query(&self, l: usize, r: usize, x: i64) -> i64 {
+    pub fn query(&self, l: usize, r: usize, x: i64) -> i64 {
         self.query_impl(0, 0, self.n - 1, l, r, x)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sum_leq_queries() {
+        let a = [5, 1, 3, 2, 4];
+        let mst = MergeSortTree::new(a.len(), &a);
+        for l in 0..a.len() {
+            for r in l..a.len() {
+                for x in 0..=6 {
+                    let want: i64 = a[l..=r].iter().copied().filter(|&v| v <= x).sum();
+                    assert_eq!(mst.query(l, r, x), want);
+                }
+            }
+        }
     }
 }

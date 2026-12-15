@@ -33,6 +33,12 @@ impl Sieve {
         &self.primes
     }
 
+    /// Iterator over the sieved primes `>= x`, in increasing order.
+    pub fn primes_from(&self, x: i32) -> impl Iterator<Item = i32> + '_ {
+        let start = self.primes.partition_point(|&p| p < x);
+        self.primes[start..].iter().copied()
+    }
+
     pub fn factorize(&self, mut x: i32) -> Vec<(i32, i32)> {
         assert!(x <= self.n);
         let mut res = Vec::new();

@@ -1,9 +1,12 @@
 use std::{error::Error, path::PathBuf, str::FromStr};
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use clipboard::ClipboardProvider;
 use komodo::{
-    code::{stress::run_stress, Question},
+    code::{
+        stress::{run_brute_force, run_communication_stress, run_interactive_stress, run_stress},
+        Question,
+    },
     expand::FileExpand,
 };
 
@@ -36,12 +39,32 @@ enum KomodoCliCommands {
         #[arg(short, long, default_value = "a")]
         question: String,
     },
-    /// Stress tests a solution with a brute force solution
+    /// Stress tests a solution until a generated case fails
     Stress {
         /// Solution file to stress test
         #[arg(short, long, default_value = "a")]
         question: String,
+
+        /// What the solution is checked against
+        #[arg(short, long, value_enum, default_value_t = StressMode::Brute)]
+        mode: StressMode,
+
+        /// Run only the case generated from this seed (printed when a test fails)
+        #[arg(short, long)]
+        seed: Option<u64>,
     },
+    /// Runs the stress brute force solution on stdin
+    Brute,
+}
+
+#[derive(ValueEnum, Clone, Copy, Debug)]
+enum StressMode {
+    /// Compare output with stress/brute_force.rs on cases from stress/generator.rs
+    Brute,
+    /// Talk to the judge in stress/interactive.rs
+    Interactive,
+    /// Run twice (two-pass problems) as described in stress/communication.rs
+    Communication,
 }
 
 fn main() -> Result<(), Box<dyn Error + 'static>> {
@@ -58,10 +81,15 @@ fn main() -> Result<(), Box<dyn Error + 'static>> {
             }
         }
         KomodoCliCommands::Code { question } => Question::from_str(&question).unwrap().run()?,
-        KomodoCliCommands::Stress { question } => {
+        KomodoCliCommands::Stress { question, mode, seed } => {
             let question = Question::from_str(&question).unwrap();
-            run_stress(question);
+            match mode {
+                StressMode::Brute => run_stress(question, seed),
+                StressMode::Interactive => run_interactive_stress(question, seed),
+                StressMode::Communication => run_communication_stress(question, seed),
+            }
         }
+        KomodoCliCommands::Brute => run_brute_force(),
     }
     Ok(())
 }

@@ -7,20 +7,33 @@ use std::{
 use crate::library::io::{create_io, Scanner};
 
 pub fn solve<I: BufRead, O: Write>(
-    mut _input: Scanner<I>,
-    mut _output: BufWriter<O>,
+    _input: &mut Scanner<I>,
+    _output: &mut BufWriter<O>,
 ) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+pub fn run<I: BufRead, O: Write>(
+    input: &mut Scanner<I>,
+    output: &mut BufWriter<O>,
+) -> Result<(), Box<dyn Error>> {
+    let t = input.usize();
+    for _ in 0..t {
+        solve(input, output)?;
+    }
+    Ok(())
+
+    // solve(input, output)
+}
+
 pub fn main() -> Result<(), Box<dyn Error>> {
-    // 200MB
-    const STACK_SIZE: usize = 200 * 1024 * 1024;
+    // 1GB
+    const STACK_SIZE: usize = 1024 * 1024 * 1024;
     thread::Builder::new()
         .stack_size(STACK_SIZE)
         .spawn(|| {
-            let (input, output) = create_io();
-            solve(input, output).unwrap()
+            let (mut input, mut output) = create_io();
+            run(&mut input, &mut output).unwrap()
         })
         .unwrap()
         .join()

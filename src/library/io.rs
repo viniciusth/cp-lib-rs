@@ -20,9 +20,13 @@ impl<R: io::BufRead> Scanner<R> {
                 return token.parse().ok().expect("Failed parse");
             }
             self.buf_str.clear();
-            self.reader
+            let n = self
+                .reader
                 .read_until(b'\n', &mut self.buf_str)
                 .expect("Failed read");
+            if n == 0 {
+                panic!("Unexpected EOF");
+            }
             self.buf_iter = unsafe {
                 let slice = str::from_utf8_unchecked(&self.buf_str);
                 std::mem::transmute(slice.split_ascii_whitespace())
@@ -52,8 +56,11 @@ impl<R: io::BufRead> Scanner<R> {
         (0..n).map(|_| self.token()).collect()
     }
 
-    pub fn i64_pair_array(&mut self, n: usize) -> Vec<(i64, i64)> {
-        (0..n).map(|_| (self.i64(), self.i64())).collect()
+    pub fn pair_array<T>(&mut self, n: usize) -> Vec<(T, T)>
+    where
+        T: str::FromStr,
+    {
+        (0..n).map(|_| (self.token(), self.token())).collect()
     }
 
     pub fn string(&mut self) -> String {

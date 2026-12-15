@@ -1,9 +1,12 @@
-use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Sub, SubAssign};
+use std::{
+    num::ParseIntError, ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Sub, SubAssign}, str::FromStr,
+};
 
-use crate::library::math::{ring::Ring};
+use crate::library::math::ring::Ring;
 
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub struct ModInt<const MOD: u32>(u32);
+/// Fixed-modulus integer in `[0, MOD)`. `inv()` and `/` use Fermat's little theorem and require prime `MOD` and non-zero divisor.
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Default)]
+pub struct ModInt<const MOD: u32>(pub u32);
 
 impl<const MOD: u32> ModInt<MOD> {
     pub fn new(x: u32) -> Self {
@@ -34,69 +37,18 @@ impl<const MOD: u32> std::fmt::Display for ModInt<MOD> {
     }
 }
 
+impl<const MOD: u32> FromStr for ModInt<MOD> {
+    type Err = ParseIntError;
+
+    /// Parses an `i64` and reduces it modulo `MOD`.
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        s.parse::<i64>().map(Self::from)
+    }
+}
+
 impl<const MOD: u32> MulAssign for ModInt<MOD> {
     fn mul_assign(&mut self, rhs: Self) {
         self.0 = (self.0 as u64 * rhs.0 as u64 % MOD as u64) as u32;
-    }
-}
-
-impl<const MOD: u32> MulAssign<i32> for ModInt<MOD> {
-    fn mul_assign(&mut self, rhs: i32) {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        self.0 = (self.0 as u64 * rhs as u64 % MOD as u64) as u32;
-    }
-}
-
-impl<const MOD: u32> Mul for ModInt<MOD> {
-    type Output = Self;
-
-    fn mul(self, rhs: Self) -> Self::Output {
-        Self::new(((self.0 as u64 * rhs.0 as u64) % (MOD as u64)) as u32)
-    }
-}
-
-impl<const MOD: u32> Mul<i32> for ModInt<MOD> {
-    type Output = Self;
-
-    fn mul(self, rhs: i32) -> Self::Output {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        Self::new(((self.0 as u64 * rhs as u64) % (MOD as u64)) as u32)
-    }
-}
-
-impl<const MOD: u32> Add for ModInt<MOD> {
-    type Output = Self;
-
-    fn add(self, rhs: Self) -> Self::Output {
-        let x = self.0 as u64 + rhs.0 as u64;
-        if x >= MOD as u64 {
-            Self::new((x - MOD as u64) as u32)
-        } else {
-            Self::new(x as u32)
-        }
-    }
-}
-
-impl<const MOD: u32> Add<i32> for ModInt<MOD> {
-    type Output = Self;
-
-    fn add(self, rhs: i32) -> Self::Output {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        let x = self.0 as u64 + rhs as u64;
-        if x >= MOD as u64 {
-            Self::new((x - MOD as u64) as u32)
-        } else {
-            Self::new(x as u32)
-        }
     }
 }
 
@@ -111,131 +63,13 @@ impl<const MOD: u32> AddAssign for ModInt<MOD> {
     }
 }
 
-impl<const MOD: u32> AddAssign<i32> for ModInt<MOD> {
-    fn add_assign(&mut self, rhs: i32) {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        let x = self.0 as u64 + rhs as u64;
-        if x >= MOD as u64 {
-            self.0 = (x - MOD as u64) as u32;
-        } else {
-            self.0 = x as u32;
-        }
-    }
-}
-
-impl<const MOD: u32> From<u32> for ModInt<MOD> {
-    fn from(x: u32) -> Self {
-        Self::new(x)
-    }
-}
-
-impl<const MOD: u32> From<usize> for ModInt<MOD> {
-    fn from(x: usize) -> Self {
-        Self::new((x % (MOD as usize)) as u32)
-    }
-}
-
-impl<const MOD: u32> From<i32> for ModInt<MOD> {
-    fn from(x: i32) -> Self {
-        let mut x = x % (MOD as i32);
-        if x < 0 {
-            x += MOD as i32;
-        }
-        Self::new(x as u32)
-    }
-}
-
-impl<const MOD: u32> From<i64> for ModInt<MOD> {
-    fn from(x: i64) -> Self {
-        let mut x = x % (MOD as i64);
-        if x < 0 {
-            x += MOD as i64;
-        }
-        Self::new(x as u32)
-    }
-}
-impl<const MOD: u32> From<u64> for ModInt<MOD> {
-    fn from(x: u64) -> Self {
-        Self::new((x % (MOD as u64)) as u32)
-    }
-}
-
-impl<const MOD: u32> Sub for ModInt<MOD> {
-    type Output = Self;
-
-    fn sub(self, rhs: Self) -> Self::Output {
-        let x = if self.0 >= rhs.0 {
-            self.0 - rhs.0
-        } else {
-            MOD + self.0 - rhs.0
-        };
-        Self::new(x)
-    }
-}
-
-impl<const MOD: u32> Sub<i32> for ModInt<MOD> {
-    type Output = Self;
-
-    fn sub(self, rhs: i32) -> Self::Output {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        let rhs = rhs as u32;
-        let x = if self.0 >= rhs {
-            self.0 - rhs
-        } else {
-            MOD + self.0 - rhs
-        };
-        Self::new(x)
-    }
-}
-
 impl<const MOD: u32> SubAssign for ModInt<MOD> {
     fn sub_assign(&mut self, rhs: Self) {
         if self.0 >= rhs.0 {
             self.0 -= rhs.0;
         } else {
-            self.0 = MOD + self.0 - rhs.0;
+            self.0 = MOD - (rhs.0 - self.0);
         }
-    }
-}
-
-impl<const MOD: u32> SubAssign<i32> for ModInt<MOD> {
-    fn sub_assign(&mut self, rhs: i32) {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        let rhs = rhs as u32;
-        if self.0 >= rhs {
-            self.0 -= rhs;
-        } else {
-            self.0 = MOD + self.0 - rhs;
-        }
-    }
-}
-
-impl<const MOD: u32> Div for ModInt<MOD> {
-    type Output = Self;
-
-    fn div(self, rhs: Self) -> Self::Output {
-        self * rhs.inv()
-    }
-}
-
-impl<const MOD: u32> Div<i32> for ModInt<MOD> {
-    type Output = Self;
-
-    fn div(self, rhs: i32) -> Self::Output {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
-        }
-        self * ModInt::from(rhs).inv()
     }
 }
 
@@ -245,15 +79,56 @@ impl<const MOD: u32> DivAssign for ModInt<MOD> {
     }
 }
 
-impl<const MOD: u32> DivAssign<i32> for ModInt<MOD> {
-    fn div_assign(&mut self, rhs: i32) {
-        let mut rhs = rhs % (MOD as i32);
-        if rhs < 0 {
-            rhs += MOD as i32;
+// Derive binary operators from the core assignment operators, and forward
+// integer operands through From so normalization is defined in one place.
+macro_rules! impl_ops {
+    ($op:ident, $method:ident, $assign:ident, $assign_method:ident; $($rhs:ty),*) => {
+        impl<const MOD: u32> $op for ModInt<MOD> {
+            type Output = Self;
+
+            fn $method(mut self, rhs: Self) -> Self {
+                self.$assign_method(rhs);
+                self
+            }
         }
-        *self *= ModInt::from(rhs).inv();
-    }
+
+        $(
+            impl<const MOD: u32> $op<$rhs> for ModInt<MOD> {
+                type Output = Self;
+
+                fn $method(self, rhs: $rhs) -> Self {
+                    self.$method(Self::from(rhs))
+                }
+            }
+
+            impl<const MOD: u32> $assign<$rhs> for ModInt<MOD> {
+                fn $assign_method(&mut self, rhs: $rhs) {
+                    self.$assign_method(Self::from(rhs));
+                }
+            }
+        )*
+    };
 }
+
+impl_ops!(Add, add, AddAssign, add_assign; i32, usize);
+impl_ops!(Sub, sub, SubAssign, sub_assign; i32, usize);
+impl_ops!(Mul, mul, MulAssign, mul_assign; i32, usize);
+impl_ops!(Div, div, DivAssign, div_assign; i32, usize);
+
+macro_rules! impl_from {
+    ($wide:ty; $($from:ty),*) => {
+        $(
+            impl<const MOD: u32> From<$from> for ModInt<MOD> {
+                fn from(x: $from) -> Self {
+                    Self((x as $wide).rem_euclid(MOD as $wide) as u32)
+                }
+            }
+        )*
+    };
+}
+
+impl_from!(i64; i32, i64);
+impl_from!(u64; u32, u64, usize);
 
 impl<const MOD: u32> Ring for ModInt<MOD> {
     fn zero() -> Self {
@@ -277,4 +152,8 @@ impl<const MOD: u32> std::ops::Neg for ModInt<MOD> {
     }
 }
 
-
+impl<const MOD: u32> std::iter::Sum for ModInt<MOD> {
+    fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(ModInt::<MOD>::zero(), |acc, x| acc + x)
+    }
+}

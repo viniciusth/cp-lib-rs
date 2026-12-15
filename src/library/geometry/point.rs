@@ -81,15 +81,16 @@ where
     pub fn orientation(&self, a: &Self, b: &Self) -> Orientation {
         let area = self.signed_area(a, b);
         if area > T::default() {
-            Orientation::Clockwise
-        } else if area < T::default() {
             Orientation::CounterClockwise
+        } else if area < T::default() {
+            Orientation::Clockwise
         } else {
             Orientation::Collinear
         }
     }
 }
 
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Orientation {
     Clockwise,
     CounterClockwise,

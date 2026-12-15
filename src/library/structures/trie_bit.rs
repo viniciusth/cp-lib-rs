@@ -1,27 +1,18 @@
-/// Implements a bit trie with arbitrarily stored data.
-/// For usage you need to implement TrieInserter to manipulate that data during insertion,
-/// and TrieSearcher for iterating of the trie in meaningful ways.
-/// Each node is initialized with the default value for the data.
-/// Current existing implementations: [DefaultTrieInserter], [TrieFindMax], [TrieFindMin],
-/// [TrieFindInequality].
+/// Bit trie of depth `N` (MSBs first) with per-node auxiliary data `T`.
+/// Implement `TrieInserter` and `TrieSearcher` for custom queries; `remove(x)` requires `x` was inserted.
 pub struct TrieBit<const N: usize, T: Default> {
     trie: Vec<[usize; 2]>,
     cnt: Vec<usize>,
     data: Vec<T>,
 }
 
-/// If you need more data inside every node, implement this trait.
-/// The default behavior is to do nothing. depth == 0 => leaf
+/// Hook for maintaining per-node metadata during insert/remove (`depth == 0` is a leaf).
 pub trait TrieInserter<T> {
     fn insert(&mut self, _data: &mut T, _input: i64, _depth: usize) {}
     fn remove(&mut self, _data: &mut T, _input: i64, _depth: usize) {}
 }
 
-/// For finding meaningful information on the trie, many searches may be implemented.
-/// This trait tries to guide the implementation of these searches into its smallest
-/// operations. A search may modify the nodes internal state.
-/// depth == 0 => leaf, bit_depth is the bit you will "insert" in the step you are about to take.
-/// current_value => number that represents the path taken thus far.
+/// Traversal predicate/visitor (`depth == 0` is a leaf; `bit_depth` is the next bit index).
 pub trait TrieSearcher<T> {
     fn process(&mut self, data: &mut T, depth: usize, current_value: i64);
     fn go_left(&mut self, data: &mut T, bit_depth: usize, current_value: i64) -> bool;
@@ -95,41 +86,3 @@ impl<const N: usize, T: Default> TrieBit<N, T> {
 
 pub struct DefaultTrieInserter {}
 impl<T> TrieInserter<T> for DefaultTrieInserter {}
-
-/// Searches for the minimum value of (ans ^ x) where ans is a value present in the trie.
-pub struct TrieFindMin {
-    x: i64,
-    ans: Option<i64>,
-}
-
-impl TrieFindMin {
-    pub fn new(x: i64) -> Self {
-        Self { x, ans: None }
-    }
-
-    /// Consumes the searcher and returns the value without checking.
-    pub fn get_unchecked(self) -> i64 {
-        self.ans.unwrap()
-    }
-}
-
-// impl<T> TrieSearcher<T> for TrieFindMin {
-//     fn process(&mut self, _: &mut T, depth: usize, value: i64) {
-//         if depth == 0 {
-//             assert!(self.ans.is_none(), "we should visit exactly one leaf in N+1 steps.");
-//             self.ans = Some(value);
-//         }
-//     }
-//
-//     /// If we're wanting the min, going left means leaving the bit at bit_depth of x as it is.
-//     /// TODO: these go_left / right arent enough to map the problem correctly,
-//     /// the issue here is that this searcher need to go left or right, but if we say no to going
-//     /// left and then there is no right node we just get stuck with a invalid answer.
-//     fn go_left(&mut self, _: &mut T, bit_depth: usize, value: i64) -> bool {
-//
-//     }
-//
-//     fn go_right(&mut self, data: &mut T, bit_depth: usize, value: i64) -> bool {
-//         todo!()
-//     }
-// }
