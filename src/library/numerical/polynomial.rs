@@ -363,7 +363,10 @@ pub fn lagrange_interpolate<T: Field>(pts: &[(T, T)]) -> Vec<T> {
                 denom = denom * (xi.clone() - pts[j].0.clone());
             }
         }
-        assert!(denom != T::zero(), "duplicate x-coordinates in Lagrange interpolation");
+        assert!(
+            denom != T::zero(),
+            "duplicate x-coordinates in Lagrange interpolation"
+        );
         let w = yi.clone() / denom;
 
         // Synthetic division of `prod` by `(x - xi)`.

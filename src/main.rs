@@ -81,7 +81,11 @@ fn main() -> Result<(), Box<dyn Error + 'static>> {
             }
         }
         KomodoCliCommands::Code { question } => Question::from_str(&question).unwrap().run()?,
-        KomodoCliCommands::Stress { question, mode, seed } => {
+        KomodoCliCommands::Stress {
+            question,
+            mode,
+            seed,
+        } => {
             let question = Question::from_str(&question).unwrap();
             match mode {
                 StressMode::Brute => run_stress(question, seed),

@@ -82,7 +82,10 @@ pub fn convolve_i64(a: &[i64], b: &[i64]) -> Vec<i64> {
     }
     fft(&mut q, true);
 
-    q[..out_len].iter().map(|&(re, _)| re.round() as i64).collect()
+    q[..out_len]
+        .iter()
+        .map(|&(re, _)| re.round() as i64)
+        .collect()
 }
 
 /// Exact convolution modulo `m` via 15-bit splitting and 4-FFT packing in O(n log n).
@@ -195,7 +198,8 @@ mod tests {
                 let mut expected = vec![0u128; na + nb - 1];
                 for i in 0..na {
                     for j in 0..nb {
-                        expected[i + j] = (expected[i + j] + a[i] as u128 * b[j] as u128) % m as u128;
+                        expected[i + j] =
+                            (expected[i + j] + a[i] as u128 * b[j] as u128) % m as u128;
                     }
                 }
                 let expected: Vec<u64> = expected.into_iter().map(|x| x as u64).collect();

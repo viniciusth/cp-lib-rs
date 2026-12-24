@@ -1,4 +1,7 @@
-use std::{collections::{hash_map, HashMap}, hash::Hash};
+use std::{
+    collections::{hash_map, HashMap},
+    hash::Hash,
+};
 
 /// Example usages:
 /// https://codeforces.com/edu/course/2/lesson/7/3/practice/contest/289392/submission/307348927 (personal)
@@ -36,7 +39,9 @@ pub trait AddRollbackStructure<T> {
     fn rollback(&mut self, quantity: usize);
 }
 
-impl<T: Hash + Eq + Clone, U, O, S: AddRollbackStructure<T>, So: DCQuerySolver<S, T, U, O>> OfflineRemoval<S, So, T, U, O> {
+impl<T: Hash + Eq + Clone, U, O, S: AddRollbackStructure<T>, So: DCQuerySolver<S, T, U, O>>
+    OfflineRemoval<S, So, T, U, O>
+{
     pub fn new(solver: So, structure: S, queries: Vec<DCQuery<T, U>>) -> Self {
         let ranges = Self::preprocess(&queries);
         Self {
@@ -50,21 +55,19 @@ impl<T: Hash + Eq + Clone, U, O, S: AddRollbackStructure<T>, So: DCQuerySolver<S
 
     /// Computes the range that each operation is going to remain active for.
     fn preprocess(queries: &[DCQuery<T, U>]) -> Vec<(usize, usize)> {
-        let mut ranges = Vec::with_capacity(queries.len()/2);
-        let mut open = HashMap::<T, usize>::with_capacity(queries.len()/2);
+        let mut ranges = Vec::with_capacity(queries.len() / 2);
+        let mut open = HashMap::<T, usize>::with_capacity(queries.len() / 2);
         for (r, q) in queries.iter().enumerate() {
             match q {
-                DCQuery::Toggle(t) => {
-                    match open.entry(t.clone()) {
-                        hash_map::Entry::Occupied(e) => {
-                            let l = e.remove();
-                            ranges.push((l, r - 1));
-                        },
-                        hash_map::Entry::Vacant(e) => {
-                            e.insert(r);
-                        },
+                DCQuery::Toggle(t) => match open.entry(t.clone()) {
+                    hash_map::Entry::Occupied(e) => {
+                        let l = e.remove();
+                        ranges.push((l, r - 1));
                     }
-                }
+                    hash_map::Entry::Vacant(e) => {
+                        e.insert(r);
+                    }
+                },
                 _ => (),
             };
         }
@@ -108,7 +111,7 @@ impl<T: Hash + Eq + Clone, U, O, S: AddRollbackStructure<T>, So: DCQuerySolver<S
 
         let mid = (l + r) / 2;
         self.f(l, mid, &new_ranges);
-        self.f(mid+1, r, &new_ranges);
+        self.f(mid + 1, r, &new_ranges);
         self.structure.rollback(adds);
     }
 }

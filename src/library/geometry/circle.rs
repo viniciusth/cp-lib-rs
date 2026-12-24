@@ -278,9 +278,15 @@ mod tests {
         }
 
         // Identical radius full overlap
-        assert!((circle_circle_area(c1, Circle::new(Point::new(1.0, 0.0), 2.0)) - PI * 4.0).abs() < 1e-7);
+        assert!(
+            (circle_circle_area(c1, Circle::new(Point::new(1.0, 0.0), 2.0)) - PI * 4.0).abs()
+                < 1e-7
+        );
         // Point-to-circle tangents
-        let pt_tans = circle_tangents(Circle::new(Point::default(), 1.0), Circle::new(Point::new(2.0, 0.0), 0.0));
+        let pt_tans = circle_tangents(
+            Circle::new(Point::default(), 1.0),
+            Circle::new(Point::new(2.0, 0.0), 0.0),
+        );
         assert_eq!(pt_tans.len(), 2);
         for (p1, p2) in pt_tans {
             assert!((p1.dist2(&Point::default()).sqrt() - 1.0).abs() < 1e-7);
@@ -322,7 +328,12 @@ mod tests {
         for _ in 0..80 {
             let n = rng.gen_range(1..=60);
             let pts: Vec<_> = (0..n)
-                .map(|_| Point::new(rng.gen_range(-100..=100) as f64, rng.gen_range(-100..=100) as f64))
+                .map(|_| {
+                    Point::new(
+                        rng.gen_range(-100..=100) as f64,
+                        rng.gen_range(-100..=100) as f64,
+                    )
+                })
                 .collect();
             let mec = minimum_enclosing_circle(&pts);
             for &p in &pts {

@@ -110,8 +110,16 @@ pub fn segment_intersection_exact(
     }
 
     if oa == 0 && ob == 0 {
-        let (p1, p2) = if pt_key(a) <= pt_key(b) { (a, b) } else { (b, a) };
-        let (q1, q2) = if pt_key(c) <= pt_key(d) { (c, d) } else { (d, c) };
+        let (p1, p2) = if pt_key(a) <= pt_key(b) {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        let (q1, q2) = if pt_key(c) <= pt_key(d) {
+            (c, d)
+        } else {
+            (d, c)
+        };
         let lo = if pt_key(p1) >= pt_key(q1) { p1 } else { q1 };
         let hi = if pt_key(p2) <= pt_key(q2) { p2 } else { q2 };
         return match pt_key(lo).cmp(&pt_key(hi)) {
@@ -300,11 +308,11 @@ mod tests {
 
         let origin = Point::new(1, 1);
         let mut pts = vec![
-            Point::new(1, 0),  // -y (270)
-            Point::new(0, 1),  // -x (180)
-            Point::new(2, 1),  // +x (0)
-            Point::new(1, 2),  // +y (90)
-            Point::new(1, 1),  // origin
+            Point::new(1, 0), // -y (270)
+            Point::new(0, 1), // -x (180)
+            Point::new(2, 1), // +x (0)
+            Point::new(1, 2), // +y (90)
+            Point::new(1, 1), // origin
         ];
         pts.sort_by(|&u, &v| polar_cmp(origin, u, v));
         assert_eq!(

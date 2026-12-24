@@ -30,7 +30,7 @@ impl XRng {
     // Fisher-Yates shuffle
     pub fn shuffle<T>(&mut self, slice: &mut [T]) {
         for i in (1..slice.len() as u64).rev() {
-            let j = self.next() % (i+1);
+            let j = self.next() % (i + 1);
             slice.swap(i as usize, j as usize);
         }
     }

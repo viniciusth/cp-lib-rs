@@ -10,7 +10,10 @@ pub fn gcd<T: Default + Rem<Output = T> + Eq + Copy>(a: T, b: T) -> T {
 }
 
 #[inline]
-pub fn lcm<T: Default + Rem<Output = T> + Div<Output = T> + Mul<Output = T> + Eq + Copy>(a: T, b: T) -> T {
+pub fn lcm<T: Default + Rem<Output = T> + Div<Output = T> + Mul<Output = T> + Eq + Copy>(
+    a: T,
+    b: T,
+) -> T {
     a / gcd(a, b) * b
 }
 
@@ -104,7 +107,10 @@ pub fn is_prime(n: i64) -> bool {
 pub fn modpow(mut x: i64, mut n: i64, m: i64) -> i64 {
     assert!(n >= 0, "n must be non-negative");
     assert!(m > 0, "m must be positive");
-    assert!((m-1).checked_mul(m-1).is_some(), "(m-1)^2 must fit in i64");
+    assert!(
+        (m - 1).checked_mul(m - 1).is_some(),
+        "(m-1)^2 must fit in i64"
+    );
     x = x.rem_euclid(m);
     let mut res = 1 % m;
     while n > 0 {
@@ -264,7 +270,10 @@ pub fn segmented_sieve(l: u64, r: u64) -> Vec<u64> {
         }
     }
 
-    (0..len).filter(|&idx| seg[idx]).map(|idx| l + idx as u64).collect()
+    (0..len)
+        .filter(|&idx| seg[idx])
+        .map(|idx| l + idx as u64)
+        .collect()
 }
 
 #[cfg(test)]
@@ -341,7 +350,9 @@ mod tests {
         for _ in 0..50 {
             let n = rng.gen_range(1i64..=100_000);
             let fac = factorize(n);
-            let expected = fac.iter().fold(1i64, |acc, &(p, e)| acc * (p - 1) * p.pow(e as u32 - 1));
+            let expected = fac
+                .iter()
+                .fold(1i64, |acc, &(p, e)| acc * (p - 1) * p.pow(e as u32 - 1));
             assert_eq!(phi(n), expected);
         }
     }
@@ -351,7 +362,10 @@ mod tests {
         assert_eq!(segmented_sieve(0, 1), Vec::<u64>::new());
         assert_eq!(segmented_sieve(10, 5), Vec::<u64>::new());
         assert_eq!(segmented_sieve(2, 2), vec![2]);
-        assert_eq!(segmented_sieve(0, 30), vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);
+        assert_eq!(
+            segmented_sieve(0, 30),
+            vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+        );
 
         let mut rng = StdRng::seed_from_u64(0x5EED_0607);
         for _ in 0..40 {

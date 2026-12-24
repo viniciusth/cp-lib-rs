@@ -35,8 +35,18 @@ impl Dinic {
         debug_assert!(cap >= 0, "edge capacity must be non-negative");
         let a = self.adj[u].len();
         let b = if u == v { a + 1 } else { self.adj[v].len() };
-        self.adj[u].push(Edge { to: v, rev: b, cap, init_cap: cap });
-        self.adj[v].push(Edge { to: u, rev: a, cap: 0, init_cap: 0 });
+        self.adj[u].push(Edge {
+            to: v,
+            rev: b,
+            cap,
+            init_cap: cap,
+        });
+        self.adj[v].push(Edge {
+            to: u,
+            rev: a,
+            cap: 0,
+            init_cap: 0,
+        });
         self.edges_pos.push((u, a));
         self.edges_pos.len() - 1
     }
@@ -232,7 +242,10 @@ impl DemandsFlow {
 
     /// Flow pushed along edge `idx` in the last `Some` result of `solve_max_flow`.
     pub fn edge_flow(&self, idx: usize) -> i64 {
-        let dinic = self.dinic.as_ref().expect("solve_max_flow must succeed first");
+        let dinic = self
+            .dinic
+            .as_ref()
+            .expect("solve_max_flow must succeed first");
         self.edges[idx].2 + dinic.edge_flow(self.dinic_edges[idx])
     }
 }

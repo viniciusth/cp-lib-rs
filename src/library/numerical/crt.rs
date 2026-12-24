@@ -49,7 +49,11 @@ mod tests {
                             x.rem_euclid(m1) == r1.rem_euclid(m1)
                                 && x.rem_euclid(m2) == r2.rem_euclid(m2)
                         });
-                        assert_eq!(got, brute.map(|r| (r, lcm)), "r1={r1} m1={m1} r2={r2} m2={m2}");
+                        assert_eq!(
+                            got,
+                            brute.map(|r| (r, lcm)),
+                            "r1={r1} m1={m1} r2={r2} m2={m2}"
+                        );
                     }
                 }
             }
@@ -76,7 +80,9 @@ mod tests {
             }
             let got = crt_all(&congs);
             let brute = (0..lcm).find(|&x| {
-                congs.iter().all(|&(r, m)| x.rem_euclid(m) == r.rem_euclid(m))
+                congs
+                    .iter()
+                    .all(|&(r, m)| x.rem_euclid(m) == r.rem_euclid(m))
             });
             assert_eq!(got, brute.map(|r| (r, lcm)), "congs={congs:?}");
         }

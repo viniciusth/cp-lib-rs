@@ -51,7 +51,10 @@ pub fn kadane_1d(a: &[i64]) -> (i64, usize, usize) {
 /// Maximum non-empty subrectangle sum (2D Kadane): returns `(max_sum, r1, r2, c1, c2)` for `[r1, r2) x [c1, c2)`.
 /// Panics if `grid` is empty, has empty rows, or ragged row lengths; `O(R^2 * C)` time, `O(C)` space.
 pub fn kadane_2d(grid: &[Vec<i64>]) -> (i64, usize, usize, usize, usize) {
-    assert!(!grid.is_empty() && !grid[0].is_empty(), "kadane_2d requires a non-empty grid");
+    assert!(
+        !grid.is_empty() && !grid[0].is_empty(),
+        "kadane_2d requires a non-empty grid"
+    );
     let rows = grid.len();
     let cols = grid[0].len();
     let mut best: Option<(i64, usize, usize, usize, usize)> = None;
@@ -59,7 +62,11 @@ pub fn kadane_2d(grid: &[Vec<i64>]) -> (i64, usize, usize, usize, usize) {
     for r1 in 0..rows {
         col_sum.fill(0);
         for r2 in r1 + 1..=rows {
-            assert_eq!(grid[r2 - 1].len(), cols, "kadane_2d requires rectangular grid");
+            assert_eq!(
+                grid[r2 - 1].len(),
+                cols,
+                "kadane_2d requires rectangular grid"
+            );
             for c in 0..cols {
                 col_sum[c] += grid[r2 - 1][c];
             }
@@ -87,10 +94,7 @@ mod tests {
         assert_eq!(kadane_1d(&[-5, -2, -8]), (-2, 1, 2));
         assert_eq!(kadane_1d(&[-2, 1, -3, 4, -1, 2, 1, -5, 4]), (6, 3, 7));
 
-        let g = vec![
-            vec![-5, -2, -3],
-            vec![-4, -1, -6],
-        ];
+        let g = vec![vec![-5, -2, -3], vec![-4, -1, -6]];
         assert_eq!(kadane_2d(&g), (-1, 1, 2, 1, 2));
     }
 
@@ -149,7 +153,8 @@ mod tests {
                 for r2 in r1 + 1..=rows {
                     for c1 in 0..cols {
                         for c2 in c1 + 1..=cols {
-                            let s: i64 = (r1..r2).map(|r| grid[r][c1..c2].iter().sum::<i64>()).sum();
+                            let s: i64 =
+                                (r1..r2).map(|r| grid[r][c1..c2].iter().sum::<i64>()).sum();
                             brute = brute.max(s);
                         }
                     }

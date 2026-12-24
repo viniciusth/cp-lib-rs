@@ -103,8 +103,7 @@ mod tests {
         for _ in 0..80 {
             let n = rng.gen_range(1..30);
             let mut brute: Vec<i64> = (0..n).map(|_| rng.gen_range(-40..=40)).collect();
-            let init: Vec<KadaneLenVal> =
-                brute.iter().map(|&x| KadaneLenVal::single(x)).collect();
+            let init: Vec<KadaneLenVal> = brute.iter().map(|&x| KadaneLenVal::single(x)).collect();
             let mut st = LazySegTree::<LazyAssignKadane>::from_slice(&init);
 
             for _ in 0..80 {

@@ -67,10 +67,19 @@ impl<const N: usize, T: Default> TrieBit<N, T> {
         self.search_impl(0, N, 0, searcher);
     }
 
-    fn search_impl(&mut self, v: usize, depth: usize, value: i64, searcher: &mut impl TrieSearcher<T>) {
+    fn search_impl(
+        &mut self,
+        v: usize,
+        depth: usize,
+        value: i64,
+        searcher: &mut impl TrieSearcher<T>,
+    ) {
         searcher.process(&mut self.data[v], depth, value);
         if depth == 0 {
-            assert!(!self.can(v, 0) && !self.can(v, 1), "leaves should have no children.");
+            assert!(
+                !self.can(v, 0) && !self.can(v, 1),
+                "leaves should have no children."
+            );
             return;
         }
 

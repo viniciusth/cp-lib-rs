@@ -101,7 +101,13 @@ mod tests {
                         } else {
                             let want_min = brute[l..r].iter().copied().min().unwrap();
                             let want_max = brute[l..r].iter().copied().max().unwrap();
-                            assert_eq!(got, MinMaxVal { min: want_min, max: want_max });
+                            assert_eq!(
+                                got,
+                                MinMaxVal {
+                                    min: want_min,
+                                    max: want_max
+                                }
+                            );
                         }
                     }
                 }

@@ -1,4 +1,3 @@
-
 pub mod aho_corasick;
 pub mod lyndon;
 pub mod manacher;

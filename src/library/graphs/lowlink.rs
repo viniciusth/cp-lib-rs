@@ -65,7 +65,12 @@ mod tests {
     use super::*;
     use rand::{rngs::StdRng, Rng, SeedableRng};
 
-    fn components(n: usize, edges: &[(usize, usize)], skip_edge: usize, skip_vertex: usize) -> usize {
+    fn components(
+        n: usize,
+        edges: &[(usize, usize)],
+        skip_edge: usize,
+        skip_vertex: usize,
+    ) -> usize {
         let mut p: Vec<usize> = (0..n).collect();
         fn find(p: &mut Vec<usize>, x: usize) -> usize {
             if p[x] != x {
@@ -91,9 +96,17 @@ mod tests {
     #[test]
     fn small() {
         // triangle 0-1-2, bridge 2-3, double edge 3-4
-        let adj = vec![vec![1, 2], vec![0, 2], vec![1, 0, 3], vec![2, 4, 4], vec![3, 3]];
+        let adj = vec![
+            vec![1, 2],
+            vec![0, 2],
+            vec![1, 0, 3],
+            vec![2, 4, 4],
+            vec![3, 3],
+        ];
         let (mut bridges, cuts) = lowlink(&adj);
-        bridges.iter_mut().for_each(|e| *e = (e.0.min(e.1), e.0.max(e.1)));
+        bridges
+            .iter_mut()
+            .for_each(|e| *e = (e.0.min(e.1), e.0.max(e.1)));
         assert_eq!(bridges, vec![(2, 3)]);
         assert_eq!(cuts, vec![2, 3]);
     }

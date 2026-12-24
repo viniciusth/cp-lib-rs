@@ -20,7 +20,11 @@ impl<const MOD: u32> Pivot for ModInt<MOD> {
     }
 
     fn pivot_score(&self) -> f64 {
-        if self.0 == 0 { 0.0 } else { 1.0 }
+        if self.0 == 0 {
+            0.0
+        } else {
+            1.0
+        }
     }
 }
 
@@ -30,7 +34,11 @@ impl<T: FracInt> Pivot for Fraction<T> {
     }
 
     fn pivot_score(&self) -> f64 {
-        if self.num == T::from_i128(0) { 0.0 } else { 1.0 }
+        if self.num == T::from_i128(0) {
+            0.0
+        } else {
+            1.0
+        }
     }
 }
 
@@ -67,7 +75,11 @@ impl<T> Index<usize> for Matrix<T> {
     type Output = [T];
 
     fn index(&self, r: usize) -> &[T] {
-        assert!(r < self.rows, "row index {r} out of bounds for {}", self.rows);
+        assert!(
+            r < self.rows,
+            "row index {r} out of bounds for {}",
+            self.rows
+        );
         let start = r * self.cols;
         &self.data[start..start + self.cols]
     }
@@ -75,7 +87,11 @@ impl<T> Index<usize> for Matrix<T> {
 
 impl<T> IndexMut<usize> for Matrix<T> {
     fn index_mut(&mut self, r: usize) -> &mut [T] {
-        assert!(r < self.rows, "row index {r} out of bounds for {}", self.rows);
+        assert!(
+            r < self.rows,
+            "row index {r} out of bounds for {}",
+            self.rows
+        );
         let start = r * self.cols;
         &mut self.data[start..start + self.cols]
     }

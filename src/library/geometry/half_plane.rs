@@ -216,8 +216,14 @@ mod tests {
             ];
             let mut cut_poly = box_poly.clone();
             for _ in 0..k {
-                let p = Point::new(rng.gen_range(-20..=20) as f64, rng.gen_range(-20..=20) as f64);
-                let mut pq = Point::new(rng.gen_range(-10..=10) as f64, rng.gen_range(-10..=10) as f64);
+                let p = Point::new(
+                    rng.gen_range(-20..=20) as f64,
+                    rng.gen_range(-20..=20) as f64,
+                );
+                let mut pq = Point::new(
+                    rng.gen_range(-10..=10) as f64,
+                    rng.gen_range(-10..=10) as f64,
+                );
                 if pq.dot(&pq) < 1.0 {
                     pq = Point::new(1.0, 0.0);
                 }

@@ -84,7 +84,11 @@ impl TwoSat {
                 return None;
             }
         }
-        Some((0..self.n_orig).map(|i| comp[2 * i] > comp[2 * i + 1]).collect())
+        Some(
+            (0..self.n_orig)
+                .map(|i| comp[2 * i] > comp[2 * i + 1])
+                .collect(),
+        )
     }
 }
 

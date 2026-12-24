@@ -7,14 +7,44 @@ use std::{
 };
 
 use crate::library::{
-    io::{create_io, Scanner},
-    utils::vec_print::Print,
+    io::{Scanner, create_io}, utils::vec_print::Print,
 };
 
 pub fn solve<I: BufRead, O: Write>(
     input: &mut Scanner<I>,
     output: &mut BufWriter<O>,
 ) -> Result<(), Box<dyn Error>> {
+    let n = input.usize();
+    let k = input.usize();
+    let a = input.pair_array::<i64>(n);
+    let s = a[0].0 + a[0].1;
+    let t = a[n-1].0 + a[n-1].1;
+    let ans = t - s;
+    if ans <= 1 {
+        writeln!(output, "{}", ans.max(0))?;
+        return Ok(());
+    }
+
+    let mut paths: HashMap<i64, usize> = HashMap::new();
+    for i in 1..n {
+        let x = a[i].0 + a[i].1;
+        if x <= s || x >= t { continue; }
+        if s + 1 == x {
+            *paths.entry(x).or_default() += 1;
+        } else if let Some (y) = paths.get(&(x - 1)) {
+            if *y > 0 {
+                paths.entry(x-1).and_modify(|x| *x -= 1);
+                *paths.entry(x).or_default() += 1;
+            }
+        }
+    }
+
+    if *paths.entry(t-1).or_default() <= k {
+        writeln!(output, "-1")?;
+        return Ok(());
+    }
+
+    writeln!(output, "{ans}")?;
     Ok(())
 }
 

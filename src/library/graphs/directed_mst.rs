@@ -69,7 +69,11 @@ fn pop(nodes: &mut [Node], root: &mut usize) -> Node {
 /// 0-indexed directed edges `(u, v, weight)`; handles parallel edges, self-loops, and negative weights.
 /// Returns `Some((total_weight, par))` with `par[root] = usize::MAX`, or `None` if not all vertices
 /// are reachable from `root`. O(E log V).
-pub fn directed_mst(n: usize, root: usize, edges: &[(usize, usize, i64)]) -> Option<(i64, Vec<usize>)> {
+pub fn directed_mst(
+    n: usize,
+    root: usize,
+    edges: &[(usize, usize, i64)],
+) -> Option<(i64, Vec<usize>)> {
     if n == 0 || root >= n {
         return None;
     }
@@ -198,7 +202,13 @@ mod tests {
             let m = rng.gen_range(0..14);
             let root = rng.gen_range(0..n);
             let edges: Vec<_> = (0..m)
-                .map(|_| (rng.gen_range(0..n), rng.gen_range(0..n), rng.gen_range(-5..15)))
+                .map(|_| {
+                    (
+                        rng.gen_range(0..n),
+                        rng.gen_range(0..n),
+                        rng.gen_range(-5..15),
+                    )
+                })
                 .collect();
 
             // Brute force all parent choices for v != root

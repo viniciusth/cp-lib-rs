@@ -59,10 +59,7 @@ pub fn polygon_centroid(poly: &[Point<f64>]) -> Point<f64> {
         }
         return Point::new(sum.x / n as f64, sum.y / n as f64);
     }
-    Point::new(
-        base.x + cx / (3.0 * area2),
-        base.y + cy / (3.0 * area2),
-    )
+    Point::new(base.x + cx / (3.0 * area2), base.y + cy / (3.0 * area2))
 }
 
 /// Exact point-in-simple-polygon test via ray-casting in `O(n)` (works for CCW or CW, convex or non-convex).
@@ -261,11 +258,26 @@ mod tests {
             Point::new(2, 4),
             Point::new(0, 4),
         ];
-        assert_eq!(point_in_polygon(&l_shape, Point::new(1, 1)), PointLoc::Inside);
-        assert_eq!(point_in_polygon(&l_shape, Point::new(3, 3)), PointLoc::Outside);
-        assert_eq!(point_in_polygon(&l_shape, Point::new(2, 2)), PointLoc::OnBoundary);
-        assert_eq!(point_in_polygon(&l_shape, Point::new(1, 0)), PointLoc::OnBoundary);
-        assert_eq!(point_in_polygon(&l_shape, Point::new(-1, 2)), PointLoc::Outside);
+        assert_eq!(
+            point_in_polygon(&l_shape, Point::new(1, 1)),
+            PointLoc::Inside
+        );
+        assert_eq!(
+            point_in_polygon(&l_shape, Point::new(3, 3)),
+            PointLoc::Outside
+        );
+        assert_eq!(
+            point_in_polygon(&l_shape, Point::new(2, 2)),
+            PointLoc::OnBoundary
+        );
+        assert_eq!(
+            point_in_polygon(&l_shape, Point::new(1, 0)),
+            PointLoc::OnBoundary
+        );
+        assert_eq!(
+            point_in_polygon(&l_shape, Point::new(-1, 2)),
+            PointLoc::Outside
+        );
     }
 
     #[test]

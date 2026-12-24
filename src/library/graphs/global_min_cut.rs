@@ -107,7 +107,11 @@ mod tests {
             let mut w = vec![vec![0i64; n]; n];
             for i in 0..n {
                 for j in (i + 1)..n {
-                    let wt = if rng.gen_bool(0.55) { rng.gen_range(0..=15) } else { 0 };
+                    let wt = if rng.gen_bool(0.55) {
+                        rng.gen_range(0..=15)
+                    } else {
+                        0
+                    };
                     w[i][j] = wt;
                     w[j][i] = wt;
                 }

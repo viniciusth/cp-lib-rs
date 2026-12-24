@@ -357,10 +357,8 @@ mod tests {
                     }
                     _ => {
                         let u = rng.gen_range(0..n);
-                        let want: i64 = subtree_nodes(&adj, root, u)
-                            .iter()
-                            .map(|&x| brute[x])
-                            .sum();
+                        let want: i64 =
+                            subtree_nodes(&adj, root, u).iter().map(|&x| brute[x]).sum();
                         let (l, r) = hld.subtree_range(u);
                         assert_eq!(seg.query(l, r).sum, want);
                     }

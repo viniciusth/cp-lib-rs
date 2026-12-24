@@ -43,7 +43,13 @@ mod tests {
             adj[u].push((v, w));
             adj[v].push((u, w));
         }
-        fn dfs(u: usize, p: usize, t: usize, cur_min: i64, adj: &[Vec<(usize, i64)>]) -> Option<i64> {
+        fn dfs(
+            u: usize,
+            p: usize,
+            t: usize,
+            cur_min: i64,
+            adj: &[Vec<(usize, i64)>],
+        ) -> Option<i64> {
             if u == t {
                 return Some(cur_min);
             }

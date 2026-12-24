@@ -125,7 +125,9 @@ pub fn simplex(a: &[Vec<f64>], b: &[f64], c: &[f64]) -> SimplexResult {
     };
 
     // Phase 1 if any b[i] < 0.
-    let min_b_row = (0..m).min_by(|&i, &j| d[i][n + 1].total_cmp(&d[j][n + 1])).unwrap();
+    let min_b_row = (0..m)
+        .min_by(|&i, &j| d[i][n + 1].total_cmp(&d[j][n + 1]))
+        .unwrap();
     if d[min_b_row][n + 1] < -EPS {
         pivot(&mut d, &mut basic, &mut non_basic, min_b_row, n);
         run_phase(&mut d, &mut basic, &mut non_basic, 1);
@@ -197,7 +199,10 @@ mod tests {
         assert_eq!(simplex(&a, &b, &c), SimplexResult::Unbounded);
 
         // Empty edge cases
-        assert_eq!(simplex(&[vec![]], &[1.0], &[]), SimplexResult::Optimal(0.0, vec![]));
+        assert_eq!(
+            simplex(&[vec![]], &[1.0], &[]),
+            SimplexResult::Optimal(0.0, vec![])
+        );
         assert_eq!(simplex(&[vec![]], &[-1.0], &[]), SimplexResult::Infeasible);
         assert_eq!(simplex(&[], &[], &[1.0]), SimplexResult::Unbounded);
     }
@@ -224,9 +229,7 @@ mod tests {
             let c: Vec<f64> = (0..n).map(|_| rng.gen_range(-4.0..4.0)).collect();
 
             // Build dual: max (-b)^T y s.t. (-A^T) y <= -c, y >= 0
-            let at: Vec<Vec<f64>> = (0..n)
-                .map(|j| (0..m).map(|i| -a[i][j]).collect())
-                .collect();
+            let at: Vec<Vec<f64>> = (0..n).map(|j| (0..m).map(|i| -a[i][j]).collect()).collect();
             let neg_c: Vec<f64> = c.iter().map(|&ci| -ci).collect();
             let neg_b: Vec<f64> = b.iter().map(|&bi| -bi).collect();
 

@@ -154,7 +154,18 @@ mod tests {
         // Largest u64 prime: 2^64 - 59
         let max_prime = u64::MAX - 58;
         assert_eq!(factorize_fast(max_prime), vec![(max_prime, 1)]);
-        assert_eq!(factorize_fast(u64::MAX), vec![(3, 1), (5, 1), (17, 1), (257, 1), (641, 1), (65537, 1), (6700417, 1)]);
+        assert_eq!(
+            factorize_fast(u64::MAX),
+            vec![
+                (3, 1),
+                (5, 1),
+                (17, 1),
+                (257, 1),
+                (641, 1),
+                (65537, 1),
+                (6700417, 1)
+            ]
+        );
     }
 
     #[test]

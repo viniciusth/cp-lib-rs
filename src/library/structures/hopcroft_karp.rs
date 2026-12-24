@@ -12,7 +12,6 @@ pub struct HopcroftKarp {
 }
 
 impl HopcroftKarp {
-
     pub fn new(n: usize, m: usize) -> Self {
         Self {
             n,
@@ -191,7 +190,11 @@ mod tests {
         for _ in 0..300 {
             let n = rng.gen_range(0..=15);
             let m = rng.gen_range(0..=15);
-            let e_cnt = if n == 0 || m == 0 { 0 } else { rng.gen_range(0..=n * m) };
+            let e_cnt = if n == 0 || m == 0 {
+                0
+            } else {
+                rng.gen_range(0..=n * m)
+            };
             let mut hk = HopcroftKarp::new(n, m);
             let mut edges = Vec::with_capacity(e_cnt);
             for _ in 0..e_cnt {
@@ -248,5 +251,3 @@ mod tests {
         }
     }
 }
-
-

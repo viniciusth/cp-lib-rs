@@ -93,7 +93,8 @@ where
     let (to_solution, solution_in) = pipe("int> ", transcript.clone());
     let (solution_out, from_solution) = pipe("sol> ", transcript.clone());
 
-    let solution = spawn_guarded(move || solve(Scanner::new(solution_in), BufWriter::new(solution_out)));
+    let solution =
+        spawn_guarded(move || solve(Scanner::new(solution_in), BufWriter::new(solution_out)));
 
     let interactor = {
         let mut input = Scanner::new(from_solution);
@@ -112,7 +113,11 @@ where
         errors.push(format!("solution: {e}"));
     }
     Outcome {
-        verdict: if errors.is_empty() { Ok(()) } else { Err(errors.join("\n")) },
+        verdict: if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors.join("\n"))
+        },
         transcript: transcript.take(),
     }
 }
@@ -146,11 +151,17 @@ pub fn communicate_once<S>(
     check: Check,
 ) -> Outcome
 where
-    S: FnOnce(Scanner<Cursor<Vec<u8>>>, BufWriter<Capture>) -> Result<(), String> + Clone + Send + 'static,
+    S: FnOnce(Scanner<Cursor<Vec<u8>>>, BufWriter<Capture>) -> Result<(), String>
+        + Clone
+        + Send
+        + 'static,
 {
     let mut transcript = String::new();
     let mut section = |title: &str, body: &[u8]| {
-        transcript.push_str(&format!("=== {title} ===\n{}", String::from_utf8_lossy(body)));
+        transcript.push_str(&format!(
+            "=== {title} ===\n{}",
+            String::from_utf8_lossy(body)
+        ));
         if !body.ends_with(b"\n") {
             transcript.push('\n');
         }
@@ -173,14 +184,21 @@ where
         check(case, &output1, &output2).map_err(|e| format!("check: {e}"))
     })();
 
-    Outcome { verdict, transcript }
+    Outcome {
+        verdict,
+        transcript,
+    }
 }
 
 type Generator = fn(&mut StdRng, BufWriter<Capture>) -> Result<(), Box<dyn Error>>;
 
 fn generate(gen: Generator, seed: u64) -> Vec<u8> {
     let case = Capture::default();
-    gen(&mut StdRng::seed_from_u64(seed), BufWriter::new(case.clone())).unwrap();
+    gen(
+        &mut StdRng::seed_from_u64(seed),
+        BufWriter::new(case.clone()),
+    )
+    .unwrap();
     let bytes = std::mem::take(&mut *case.0.lock().unwrap());
     bytes
 }
@@ -219,7 +237,9 @@ where
 {
     let out = Capture::default();
     let out2 = out.clone();
-    wait(spawn_guarded(move || solve(Scanner::new(Cursor::new(input)), BufWriter::new(out2))))?;
+    wait(spawn_guarded(move || {
+        solve(Scanner::new(Cursor::new(input)), BufWriter::new(out2))
+    }))?;
     let bytes = std::mem::take(&mut *out.0.lock().unwrap());
     Ok(bytes)
 }
@@ -236,14 +256,34 @@ pub fn run_stress(question: Question, seed: Option<u64>) {
             case.to_vec(),
         );
         let (brute, solution) = match (brute, solution) {
-            (Err(e), _) => return Outcome { verdict: Err(format!("brute force: {e}")), transcript: String::new() },
-            (_, Err(e)) => return Outcome { verdict: Err(format!("solution: {e}")), transcript: String::new() },
-            (Ok(b), Ok(s)) => (String::from_utf8_lossy(&b).into_owned(), String::from_utf8_lossy(&s).into_owned()),
+            (Err(e), _) => {
+                return Outcome {
+                    verdict: Err(format!("brute force: {e}")),
+                    transcript: String::new(),
+                }
+            }
+            (_, Err(e)) => {
+                return Outcome {
+                    verdict: Err(format!("solution: {e}")),
+                    transcript: String::new(),
+                }
+            }
+            (Ok(b), Ok(s)) => (
+                String::from_utf8_lossy(&b).into_owned(),
+                String::from_utf8_lossy(&s).into_owned(),
+            ),
         };
         let diff = TextDiff::from_lines(&brute, &solution);
         Outcome {
-            verdict: if diff.ratio() < 1.0 { Err("output differs from brute force".to_string()) } else { Ok(()) },
-            transcript: diff.unified_diff().header("brute force", "solution").to_string(),
+            verdict: if diff.ratio() < 1.0 {
+                Err("output differs from brute force".to_string())
+            } else {
+                Ok(())
+            },
+            transcript: diff
+                .unified_diff()
+                .header("brute force", "solution")
+                .to_string(),
         }
     });
 }
@@ -295,7 +335,11 @@ mod tests {
                 }
                 "!" => {
                     let y = input.i64();
-                    return if y == x { Ok(()) } else { Err(format!("answered {y}, x = {x}")) };
+                    return if y == x {
+                        Ok(())
+                    } else {
+                        Err(format!("answered {y}, x = {x}"))
+                    };
                 }
                 t => return Err(format!("unexpected {t}")),
             }
@@ -333,7 +377,10 @@ mod tests {
     #[test]
     fn interactive_reports_wrong_answer() {
         let outcome = interact_once(b"37", |i, o| guess_solution(i, o, true), guess_judge);
-        assert_eq!(outcome.verdict, Err("interactor: answered 38, x = 37".to_string()));
+        assert_eq!(
+            outcome.verdict,
+            Err("interactor: answered 38, x = 37".to_string())
+        );
     }
 
     #[test]
@@ -355,7 +402,9 @@ mod tests {
     fn interactive_reports_solution_crash() {
         let outcome = interact_once(
             b"37",
-            |_: Scanner<PipeReader>, _: BufWriter<PipeWriter>| -> Result<(), String> { panic!("boom") },
+            |_: Scanner<PipeReader>, _: BufWriter<PipeWriter>| -> Result<(), String> {
+                panic!("boom")
+            },
             guess_judge,
         );
         let err = outcome.verdict.unwrap_err();
@@ -388,7 +437,9 @@ mod tests {
             communication::check,
         );
         assert!(outcome.verdict.is_ok(), "{:?}", outcome.verdict);
-        assert!(outcome.transcript.contains("=== run 2 input ===\nsecond\n42\n"));
+        assert!(outcome
+            .transcript
+            .contains("=== run 2 input ===\nsecond\n42\n"));
     }
 
     #[test]
@@ -400,6 +451,9 @@ mod tests {
             communication::second_input,
             communication::check,
         );
-        assert_eq!(outcome.verdict, Err("check: expected 21, got \"42\"".to_string()));
+        assert_eq!(
+            outcome.verdict,
+            Err("check: expected 21, got \"42\"".to_string())
+        );
     }
 }

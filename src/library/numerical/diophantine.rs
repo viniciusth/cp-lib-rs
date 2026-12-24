@@ -74,7 +74,8 @@ impl Diophantine {
 
     /// Number of solutions inside the box `[lx, rx] x [ly, ry]`.
     pub fn count_in_box(&self, lx: i64, rx: i64, ly: i64, ry: i64) -> i64 {
-        self.t_range_box(lx, rx, ly, ry).map_or(0, |(l, r)| r - l + 1)
+        self.t_range_box(lx, rx, ly, ry)
+            .map_or(0, |(l, r)| r - l + 1)
     }
 
     /// Solution with the smallest `x >= lo`.
@@ -214,18 +215,41 @@ mod tests {
                         // within the window, compare the extreme coordinate only
                         let best = |f: &dyn Fn(&(i64, i64)) -> Option<i64>, min: bool| {
                             let it = sols.iter().filter_map(f);
-                            if min { it.min() } else { it.max() }
-                        };
-                        let check = |got: Option<(i64, i64)>, want: Option<i64>, coord: fn((i64, i64)) -> i64| {
-                            if let Some(p) = got {
-                                assert_eq!(a * p.0 + b * p.1, c);
+                            if min {
+                                it.min()
+                            } else {
+                                it.max()
                             }
-                            assert_eq!(got.map(coord), want, "{a} {b} {c} lo={lo}");
                         };
-                        check(d.min_x_at_least(lo), best(&|p| (p.0 >= lo).then_some(p.0), true), |p| p.0);
-                        check(d.max_x_at_most(lo), best(&|p| (p.0 <= lo).then_some(p.0), false), |p| p.0);
-                        check(d.min_y_at_least(lo), best(&|p| (p.1 >= lo).then_some(p.1), true), |p| p.1);
-                        check(d.max_y_at_most(lo), best(&|p| (p.1 <= lo).then_some(p.1), false), |p| p.1);
+                        let check =
+                            |got: Option<(i64, i64)>,
+                             want: Option<i64>,
+                             coord: fn((i64, i64)) -> i64| {
+                                if let Some(p) = got {
+                                    assert_eq!(a * p.0 + b * p.1, c);
+                                }
+                                assert_eq!(got.map(coord), want, "{a} {b} {c} lo={lo}");
+                            };
+                        check(
+                            d.min_x_at_least(lo),
+                            best(&|p| (p.0 >= lo).then_some(p.0), true),
+                            |p| p.0,
+                        );
+                        check(
+                            d.max_x_at_most(lo),
+                            best(&|p| (p.0 <= lo).then_some(p.0), false),
+                            |p| p.0,
+                        );
+                        check(
+                            d.min_y_at_least(lo),
+                            best(&|p| (p.1 >= lo).then_some(p.1), true),
+                            |p| p.1,
+                        );
+                        check(
+                            d.max_y_at_most(lo),
+                            best(&|p| (p.1 <= lo).then_some(p.1), false),
+                            |p| p.1,
+                        );
                     }
                 }
             }

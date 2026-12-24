@@ -15,7 +15,10 @@ mod tests {
 
     #[test]
     fn unit_compress() {
-        assert_eq!(compress::<i32>(&[]), (Vec::<i32>::new(), Vec::<usize>::new()));
+        assert_eq!(
+            compress::<i32>(&[]),
+            (Vec::<i32>::new(), Vec::<usize>::new())
+        );
         assert_eq!(compress(&[5, 5, 5]), (vec![5], vec![0, 0, 0]));
         assert_eq!(
             compress(&[30, 10, 20, 10]),

@@ -103,8 +103,12 @@ mod tests {
         for _ in 0..80 {
             let na = rng.gen_range(1..=120);
             let nb = rng.gen_range(1..=120);
-            let a: Vec<ModInt<MOD>> = (0..na).map(|_| ModInt::new(rng.gen_range(0..MOD))).collect();
-            let b: Vec<ModInt<MOD>> = (0..nb).map(|_| ModInt::new(rng.gen_range(0..MOD))).collect();
+            let a: Vec<ModInt<MOD>> = (0..na)
+                .map(|_| ModInt::new(rng.gen_range(0..MOD)))
+                .collect();
+            let b: Vec<ModInt<MOD>> = (0..nb)
+                .map(|_| ModInt::new(rng.gen_range(0..MOD)))
+                .collect();
             let mut expected = vec![ModInt::new(0); na + nb - 1];
             for i in 0..na {
                 for j in 0..nb {
@@ -120,7 +124,8 @@ mod tests {
         let mut rng = StdRng::seed_from_u64(12345);
         for k in 0..=8 {
             let n = 1usize << k;
-            let orig: Vec<ModInt<MOD>> = (0..n).map(|_| ModInt::new(rng.gen_range(0..MOD))).collect();
+            let orig: Vec<ModInt<MOD>> =
+                (0..n).map(|_| ModInt::new(rng.gen_range(0..MOD))).collect();
             let mut v = orig.clone();
             ntt(&mut v, false);
             ntt(&mut v, true);

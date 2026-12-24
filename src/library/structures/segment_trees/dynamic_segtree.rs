@@ -69,15 +69,7 @@ impl<M: Monoid> DynamicSegTree<M> {
         self.modify_rec(1, self.lo, self.hi, idx, val, false);
     }
 
-    fn modify_rec(
-        &mut self,
-        node: usize,
-        tl: i64,
-        tr: i64,
-        idx: i64,
-        val: M::Val,
-        is_set: bool,
-    ) {
+    fn modify_rec(&mut self, node: usize, tl: i64, tr: i64, idx: i64, val: M::Val, is_set: bool) {
         if tl + 1 == tr {
             self.nodes[node].val = if is_set {
                 val

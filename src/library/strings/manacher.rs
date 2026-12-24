@@ -108,7 +108,10 @@ mod tests {
         assert_eq!(manacher(b"abba"), (vec![1, 1, 1, 1], vec![0, 0, 2, 0]));
         assert_eq!(longest_palindrome(b"abba"), (0, 4));
 
-        assert_eq!(manacher(b"abacaba"), (vec![1, 2, 1, 4, 1, 2, 1], vec![0; 7]));
+        assert_eq!(
+            manacher(b"abacaba"),
+            (vec![1, 2, 1, 4, 1, 2, 1], vec![0; 7])
+        );
         assert_eq!(longest_palindrome(b"abacaba"), (0, 7));
     }
 

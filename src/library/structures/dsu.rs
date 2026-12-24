@@ -131,7 +131,10 @@ impl RollbackDSU {
     }
 
     pub fn rollback(&mut self, quantity: usize) {
-        assert!(quantity <= self.operations.len(), "rollbacking more than what was applied.");
+        assert!(
+            quantity <= self.operations.len(),
+            "rollbacking more than what was applied."
+        );
         for _ in 0..quantity {
             let Some(y) = self.operations.pop().unwrap() else {
                 continue;

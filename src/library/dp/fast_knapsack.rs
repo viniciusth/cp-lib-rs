@@ -3,7 +3,11 @@ use crate::library::structures::bitset::BitSet;
 /// Pisinger's balanced subset sum (KACTL): returns the maximum reachable sum `<= target` from `weights`.
 /// Runs in `O(n * max_w)` time and `O(max_w)` space, where `max_w = max(w <= target)`.
 pub fn fast_knapsack(weights: &[usize], target: usize) -> usize {
-    let w: Vec<usize> = weights.iter().copied().filter(|&x| x > 0 && x <= target).collect();
+    let w: Vec<usize> = weights
+        .iter()
+        .copied()
+        .filter(|&x| x > 0 && x <= target)
+        .collect();
     if w.is_empty() {
         return 0;
     }

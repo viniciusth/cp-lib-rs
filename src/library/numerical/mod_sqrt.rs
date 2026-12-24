@@ -82,7 +82,15 @@ mod tests {
     fn random_large_primes() {
         let mut rng = StdRng::seed_from_u64(0x5EED_0404);
         // Test primes with p % 4 == 1 (e.g. 998244353, 17 mod 16, 41, 97, etc.) and p % 4 == 3.
-        for &p in &[97i64, 193, 257, 65537, 998_244_353, 1_000_000_007, 1_000_000_009] {
+        for &p in &[
+            97i64,
+            193,
+            257,
+            65537,
+            998_244_353,
+            1_000_000_007,
+            1_000_000_009,
+        ] {
             for _ in 0..100 {
                 let x = rng.gen_range(0i64..p);
                 let a = (x as i128 * x as i128 % p as i128) as i64;

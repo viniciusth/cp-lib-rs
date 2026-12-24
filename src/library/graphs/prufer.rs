@@ -90,7 +90,8 @@ mod tests {
     }
 
     fn canonical_edges(edges: &[(usize, usize)]) -> Vec<(usize, usize)> {
-        let mut res: Vec<(usize, usize)> = edges.iter().map(|&(u, v)| (u.min(v), u.max(v))).collect();
+        let mut res: Vec<(usize, usize)> =
+            edges.iter().map(|&(u, v)| (u.min(v), u.max(v))).collect();
         res.sort_unstable();
         res
     }
@@ -114,7 +115,10 @@ mod tests {
     fn n_equals_2_and_exhaustive_small() {
         let edges2 = prufer_decode(&[]);
         assert_eq!(edges2, vec![(0, 1)]);
-        assert_eq!(prufer_encode(&edges_to_adj(2, &edges2)), Vec::<usize>::new());
+        assert_eq!(
+            prufer_encode(&edges_to_adj(2, &edges2)),
+            Vec::<usize>::new()
+        );
 
         // Exhaustively verify all 5^3 = 125 trees on 5 vertices
         for a in 0..5 {

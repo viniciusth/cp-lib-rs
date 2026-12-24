@@ -1,4 +1,3 @@
-
 pub struct Sieve {
     n: i32,
     primes: Vec<i32>,

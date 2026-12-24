@@ -75,12 +75,13 @@ impl<const R: usize> RollingHash<R> {
                     let Some(&last) = self.ipowers[i].borrow().last() else {
                         unreachable!();
                     };
-                    self.ipowers[i].borrow_mut().push(last * ip % self.modulos[i]);
+                    self.ipowers[i]
+                        .borrow_mut()
+                        .push(last * ip % self.modulos[i]);
                 }
 
                 p = p * base % self.modulos[i];
                 hash[i][j] = (hash[i][j - 1] + input[j] * p) % self.modulos[i];
-
             }
         }
         Self {

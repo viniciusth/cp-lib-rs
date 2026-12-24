@@ -115,7 +115,10 @@ impl<const ALPHA: usize> AhoCorasick<ALPHA> {
 
     /// Counts occurrences of each pattern id in O(|text| + sum|pat| * ALPHA) via fail-tree reverse BFS.
     pub fn count_matches_per_pattern(&self, text: &[u8]) -> Vec<usize> {
-        assert!(self.built, "call build() before count_matches_per_pattern()");
+        assert!(
+            self.built,
+            "call build() before count_matches_per_pattern()"
+        );
         let mut cnt = vec![0usize; self.next.len()];
         let mut state = 0;
         for &b in text {

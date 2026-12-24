@@ -138,7 +138,11 @@ mod tests {
                 fw[i][i] = 0;
             }
             for _ in 0..m {
-                let (u, v, w) = (rng.gen_range(0..n), rng.gen_range(0..n), rng.gen_range(-6..10));
+                let (u, v, w) = (
+                    rng.gen_range(0..n),
+                    rng.gen_range(0..n),
+                    rng.gen_range(-6..10),
+                );
                 edges.push((u, v, w));
                 fw[u][v] = fw[u][v].min(w as i128);
             }
@@ -164,7 +168,12 @@ mod tests {
                 for win in 0..c.len() {
                     let u = c[win];
                     let v = c[(win + 1) % c.len()];
-                    let min_w = edges.iter().filter(|e| e.0 == u && e.1 == v).map(|e| e.2).min().unwrap();
+                    let min_w = edges
+                        .iter()
+                        .filter(|e| e.0 == u && e.1 == v)
+                        .map(|e| e.2)
+                        .min()
+                        .unwrap();
                     sum += min_w;
                 }
                 assert!(sum < 0);
@@ -173,7 +182,8 @@ mod tests {
             let src = rng.gen_range(0..n);
             let (dist, par) = bellman_ford(n, &edges, src);
             for v in 0..n {
-                let via_neg = (0..n).any(|k| fw[k][k] < 0 && fw[src][k] != i128::MAX && fw[k][v] != i128::MAX);
+                let via_neg = (0..n)
+                    .any(|k| fw[k][k] < 0 && fw[src][k] != i128::MAX && fw[k][v] != i128::MAX);
                 if via_neg {
                     assert_eq!(dist[v], i64::MIN);
                     assert_eq!(par[v], usize::MAX);
@@ -189,7 +199,12 @@ mod tests {
                         while cur != src {
                             let p = par[cur];
                             assert_ne!(p, usize::MAX);
-                            let min_w = edges.iter().filter(|e| e.0 == p && e.1 == cur).map(|e| e.2).min().unwrap();
+                            let min_w = edges
+                                .iter()
+                                .filter(|e| e.0 == p && e.1 == cur)
+                                .map(|e| e.2)
+                                .min()
+                                .unwrap();
                             len += min_w;
                             cur = p;
                             steps += 1;

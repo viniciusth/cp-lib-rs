@@ -11,7 +11,11 @@ pub fn euler_walk_directed(
         if let Some(s) = src {
             return if s < n { Some((vec![s], vec![])) } else { None };
         }
-        return Some(if n == 0 { (vec![], vec![]) } else { (vec![0], vec![]) });
+        return Some(if n == 0 {
+            (vec![], vec![])
+        } else {
+            (vec![0], vec![])
+        });
     }
     let mut adj = vec![vec![]; n];
     let mut in_deg = vec![0usize; n];
@@ -88,7 +92,11 @@ pub fn euler_walk_undirected(
         if let Some(s) = src {
             return if s < n { Some((vec![s], vec![])) } else { None };
         }
-        return Some(if n == 0 { (vec![], vec![]) } else { (vec![0], vec![]) });
+        return Some(if n == 0 {
+            (vec![], vec![])
+        } else {
+            (vec![0], vec![])
+        });
     }
     let mut adj = vec![vec![]; n];
     for (eid, &(u, v)) in edges.iter().enumerate() {
@@ -149,7 +157,12 @@ mod tests {
     use super::*;
     use rand::{rngs::StdRng, Rng, SeedableRng};
 
-    fn verify_directed(n: usize, edges: &[(usize, usize)], src: Option<usize>, res: &(Vec<usize>, Vec<usize>)) {
+    fn verify_directed(
+        n: usize,
+        edges: &[(usize, usize)],
+        src: Option<usize>,
+        res: &(Vec<usize>, Vec<usize>),
+    ) {
         let (verts, eids) = res;
         assert_eq!(verts.len(), edges.len() + 1);
         assert_eq!(eids.len(), edges.len());
@@ -165,7 +178,12 @@ mod tests {
         }
     }
 
-    fn verify_undirected(n: usize, edges: &[(usize, usize)], src: Option<usize>, res: &(Vec<usize>, Vec<usize>)) {
+    fn verify_undirected(
+        n: usize,
+        edges: &[(usize, usize)],
+        src: Option<usize>,
+        res: &(Vec<usize>, Vec<usize>),
+    ) {
         let (verts, eids) = res;
         assert_eq!(verts.len(), edges.len() + 1);
         assert_eq!(eids.len(), edges.len());
@@ -217,7 +235,11 @@ mod tests {
                 edges.swap(i, j);
             }
             let src = if m == 0 || cur == start {
-                if rng.gen_bool(0.5) { Some(start) } else { None }
+                if rng.gen_bool(0.5) {
+                    Some(start)
+                } else {
+                    None
+                }
             } else {
                 Some(start)
             };

@@ -4,7 +4,10 @@ use std::ops::{AddAssign, SubAssign};
 /// Requires `a.len().is_power_of_two()`; `O(n log n)` time, `O(1)` extra space.
 pub fn sos_subset_forward<T: Copy + AddAssign>(a: &mut [T]) {
     let n = a.len();
-    assert!(n.is_power_of_two(), "SOS DP slice length must be a power of two, got {n}");
+    assert!(
+        n.is_power_of_two(),
+        "SOS DP slice length must be a power of two, got {n}"
+    );
     let mut bit = 1;
     while bit < n {
         for base in (0..n).step_by(bit << 1) {
@@ -21,7 +24,10 @@ pub fn sos_subset_forward<T: Copy + AddAssign>(a: &mut [T]) {
 /// Requires `a.len().is_power_of_two()`; `O(n log n)` time, `O(1)` extra space.
 pub fn sos_subset_inverse<T: Copy + SubAssign>(a: &mut [T]) {
     let n = a.len();
-    assert!(n.is_power_of_two(), "SOS DP slice length must be a power of two, got {n}");
+    assert!(
+        n.is_power_of_two(),
+        "SOS DP slice length must be a power of two, got {n}"
+    );
     let mut bit = 1;
     while bit < n {
         for base in (0..n).step_by(bit << 1) {
@@ -38,7 +44,10 @@ pub fn sos_subset_inverse<T: Copy + SubAssign>(a: &mut [T]) {
 /// Requires `a.len().is_power_of_two()`; `O(n log n)` time, `O(1)` extra space.
 pub fn sos_superset_forward<T: Copy + AddAssign>(a: &mut [T]) {
     let n = a.len();
-    assert!(n.is_power_of_two(), "SOS DP slice length must be a power of two, got {n}");
+    assert!(
+        n.is_power_of_two(),
+        "SOS DP slice length must be a power of two, got {n}"
+    );
     let mut bit = 1;
     while bit < n {
         for base in (0..n).step_by(bit << 1) {
@@ -55,7 +64,10 @@ pub fn sos_superset_forward<T: Copy + AddAssign>(a: &mut [T]) {
 /// Requires `a.len().is_power_of_two()`; `O(n log n)` time, `O(1)` extra space.
 pub fn sos_superset_inverse<T: Copy + SubAssign>(a: &mut [T]) {
     let n = a.len();
-    assert!(n.is_power_of_two(), "SOS DP slice length must be a power of two, got {n}");
+    assert!(
+        n.is_power_of_two(),
+        "SOS DP slice length must be a power of two, got {n}"
+    );
     let mut bit = 1;
     while bit < n {
         for base in (0..n).step_by(bit << 1) {
@@ -76,14 +88,24 @@ mod tests {
     fn brute_subset(a: &[i64]) -> Vec<i64> {
         let n = a.len();
         (0..n)
-            .map(|mask| (0..n).filter(|&sub| (sub & mask) == sub).map(|sub| a[sub]).sum())
+            .map(|mask| {
+                (0..n)
+                    .filter(|&sub| (sub & mask) == sub)
+                    .map(|sub| a[sub])
+                    .sum()
+            })
             .collect()
     }
 
     fn brute_superset(a: &[i64]) -> Vec<i64> {
         let n = a.len();
         (0..n)
-            .map(|mask| (0..n).filter(|&sup| (sup & mask) == mask).map(|sup| a[sup]).sum())
+            .map(|mask| {
+                (0..n)
+                    .filter(|&sup| (sup & mask) == mask)
+                    .map(|sup| a[sup])
+                    .sum()
+            })
             .collect()
     }
 

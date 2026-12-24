@@ -35,7 +35,10 @@ pub fn primitive_root(p: u64) -> u64 {
 ///
 /// Assumes `0^0 == 1` and `p <= i64::MAX` (uses `mod_log`). Returns `None` if no solution exists.
 pub fn discrete_root(k: u64, a: u64, p: u64) -> Option<u64> {
-    assert!(p >= 2 && p <= i64::MAX as u64, "p must be prime in [2, i64::MAX]");
+    assert!(
+        p >= 2 && p <= i64::MAX as u64,
+        "p must be prime in [2, i64::MAX]"
+    );
     let a = a % p;
     if k == 0 {
         return (a == 1).then_some(1);

@@ -1,415 +1,159 @@
-use std::ops::{Add, AddAssign, Mul, Sub};
-
-/// 1-indexed Fenwick tree for prefix maximum over `1..=n`.
-/// Values only grow: `add(i, x)` sets `a[i] = max(a[i], x)`.
-/// `max(i)` returns `max(0, a[1..=i])` (`0` if `i == 0` or all values `< 0`).
+/// 1-indexed D-dimensional Fenwick tree for prefix queries under any associative, commutative
+/// `op` (max, min, gcd, sum, ...). `add(i, x)` does `a[i] = op(a[i], x)`, or sets it if unset.
+/// `query(i)` combines the set values of the box `[1, i]`, or returns `None` if there are none.
+/// Indices are arrays: `Fenwick::new([n], op)`, `Fenwick::new([n, m], i64::max)`, ...
+/// O(product of log n_d) calls to `op` per operation, O(product of n_d) memory.
 #[derive(Clone, Debug)]
-pub struct PrefixMaxFenwick {
-    pub n: usize,
-    pub data: Vec<i64>,
+pub struct Fenwick<T, F, const D: usize> {
+    pub dims: [usize; D],
+    pub data: Vec<Option<T>>,
+    op: F,
 }
 
-impl PrefixMaxFenwick {
-    pub fn new(n: usize) -> Self {
+impl<T: Copy, F: Fn(T, T) -> T, const D: usize> Fenwick<T, F, D> {
+    pub fn new(dims: [usize; D], op: F) -> Self {
+        assert!(D >= 1, "Fenwick needs at least one dimension");
+        let len = dims.iter().map(|&n| n + 1).product();
         Self {
-            n,
-            data: vec![0; n + 1],
+            dims,
+            data: vec![None; len],
+            op,
         }
     }
 
-    /// Sets `a[i] = max(a[i], x)` (1-indexed).
-    pub fn add(&mut self, mut i: usize, x: i64) {
-        assert!(i >= 1, "PrefixMaxFenwick::add is 1-indexed");
-        while i <= self.n {
-            self.data[i] = self.data[i].max(x);
-            i += i & i.wrapping_neg();
-        }
-    }
-
-    /// Maximum over `0` and `a[1..=i]`.
-    pub fn max(&self, mut i: usize) -> i64 {
-        let mut res = 0;
-        while i > 0 {
-            res = res.max(self.data[i]);
-            i -= i & i.wrapping_neg();
-        }
-        res
-    }
-}
-
-/// 2D Fenwick tree for prefix maximum, 1-indexed like [`PrefixMaxFenwick`].
-/// Values only grow: `add(i, j, x)` does `a[i][j] = max(a[i][j], x)`.
-/// `max(i, j)` is the max over `a[1..=i][1..=j]`, or `i64::MIN` if nothing was added there.
-/// O(log n * log m) per operation, O(n * m) memory.
-#[derive(Clone, Debug)]
-pub struct PrefixMaxFenwick2D {
-    pub n: usize,
-    pub m: usize,
-    pub data: Vec<i64>,
-}
-
-impl PrefixMaxFenwick2D {
-    pub fn new(n: usize, m: usize) -> Self {
-        Self {
-            n,
-            m,
-            data: vec![i64::MIN; (n + 1) * (m + 1)],
-        }
-    }
-
-    /// Sets `a[i][j] = max(a[i][j], x)` (1-indexed).
-    pub fn add(&mut self, mut i: usize, j: usize, x: i64) {
-        assert!(i >= 1 && j >= 1, "PrefixMaxFenwick2D::add is 1-indexed");
-        while i <= self.n {
-            let mut j = j;
-            while j <= self.m {
-                let k = i * (self.m + 1) + j;
-                self.data[k] = self.data[k].max(x);
-                j += j & j.wrapping_neg();
-            }
-            i += i & i.wrapping_neg();
-        }
-    }
-
-    /// Maximum over `a[1..=i][1..=j]` (`i64::MIN` if `i == 0 || j == 0`).
-    pub fn max(&self, mut i: usize, j: usize) -> i64 {
-        let mut res = i64::MIN;
-        while i > 0 {
-            let mut j = j;
-            while j > 0 {
-                res = res.max(self.data[i * (self.m + 1) + j]);
-                j -= j & j.wrapping_neg();
-            }
-            i -= i & i.wrapping_neg();
-        }
-        res
-    }
-}
-
-/// 1-indexed Fenwick tree (BIT) for point-add and prefix/range sums over `1..=n`.
-/// `range(l, r)` is inclusive `[l, r]`; `lower_bound` requires non-negative values.
-/// O(log n) per operation, O(n) memory.
-#[derive(Clone, Debug)]
-pub struct Fenwick<T> {
-    pub n: usize,
-    pub data: Vec<T>,
-}
-
-impl<T: Default + Copy> Fenwick<T> {
-    pub fn new(n: usize) -> Self {
-        Self {
-            n,
-            data: vec![T::default(); n + 1],
-        }
-    }
-}
-
-impl<T: Default + Copy + AddAssign> Fenwick<T> {
-    /// Does `a[i] += x` (1-indexed).
-    pub fn add(&mut self, mut i: usize, x: T) {
-        assert!(i >= 1 && i <= self.n, "Fenwick::add index out of bounds");
-        while i <= self.n {
-            self.data[i] += x;
-            i += i & i.wrapping_neg();
-        }
-    }
-
-    /// Prefix sum over `1..=i` (returns `0` when `i == 0`).
-    pub fn prefix(&self, mut i: usize) -> T {
-        assert!(i <= self.n, "Fenwick::prefix index out of bounds");
-        let mut res = T::default();
-        while i > 0 {
-            res += self.data[i];
-            i -= i & i.wrapping_neg();
-        }
-        res
-    }
-}
-
-impl<T: Default + Copy + AddAssign + Sub<Output = T>> Fenwick<T> {
-    /// Sum over inclusive `[l, r]` (returns `0` when `l > r`).
-    pub fn range(&self, l: usize, r: usize) -> T {
-        if l > r {
-            return T::default();
-        }
-        assert!(l >= 1 && r <= self.n, "Fenwick::range out of bounds");
-        self.prefix(r) - self.prefix(l - 1)
-    }
-}
-
-impl<T: Default + Copy + Add<Output = T> + PartialOrd> Fenwick<T> {
-    /// Smallest `i` in `1..=n` with `prefix(i) >= target`, or `n + 1` if total < target (requires non-negative values).
-    pub fn lower_bound(&self, target: T) -> usize {
-        if self.n == 0 {
-            return 1;
-        }
-        let mut pos = 0;
-        let mut acc = T::default();
-        let mut step = 1usize << (usize::BITS - 1 - self.n.leading_zeros());
-        while step > 0 {
-            let next = pos + step;
-            if next <= self.n {
-                let cand = acc + self.data[next];
-                if cand < target {
-                    pos = next;
-                    acc = cand;
-                }
-            }
-            step >>= 1;
-        }
-        pos + 1
-    }
-}
-
-/// 1-indexed 2-BIT supporting range addition on `[l, r]` and prefix/range sums over `1..=n`.
-/// Requires signed or modular `T` (difference updates negate values). O(log n) per operation.
-#[derive(Clone, Debug)]
-pub struct RangeFenwick<T> {
-    pub n: usize,
-    b1: Fenwick<T>,
-    b2: Fenwick<T>,
-}
-
-impl<T: Default + Copy> RangeFenwick<T> {
-    pub fn new(n: usize) -> Self {
-        Self {
-            n,
-            b1: Fenwick::new(n),
-            b2: Fenwick::new(n),
-        }
-    }
-}
-
-impl<T> RangeFenwick<T>
-where
-    T: Default + Copy + AddAssign + Sub<Output = T> + Mul<Output = T> + TryFrom<usize>,
-{
-    /// Adds `x` to `a[i]` for all `i` in inclusive `l..=r` (no-op if `l > r`).
-    pub fn range_add(&mut self, l: usize, r: usize, x: T) {
-        if l > r {
-            return;
-        }
-        assert!(l >= 1 && r <= self.n, "RangeFenwick::range_add out of bounds");
-        let lm1 = T::try_from(l - 1).ok().unwrap();
-        self.b1.add(l, x);
-        self.b2.add(l, x * lm1);
-        if r < self.n {
-            let neg_x = T::default() - x;
-            let rt = T::try_from(r).ok().unwrap();
-            self.b1.add(r + 1, neg_x);
-            self.b2.add(r + 1, neg_x * rt);
-        }
-    }
-
-    /// Prefix sum over `1..=i` (returns `0` when `i == 0`).
-    pub fn prefix_sum(&self, i: usize) -> T {
-        assert!(i <= self.n, "RangeFenwick::prefix_sum index out of bounds");
-        if i == 0 {
-            return T::default();
-        }
-        T::try_from(i).ok().unwrap() * self.b1.prefix(i) - self.b2.prefix(i)
-    }
-
-    /// Sum over inclusive `[l, r]` (returns `0` when `l > r`).
-    pub fn range_sum(&self, l: usize, r: usize) -> T {
-        if l > r {
-            return T::default();
-        }
-        assert!(l >= 1 && r <= self.n, "RangeFenwick::range_sum out of bounds");
-        self.prefix_sum(r) - self.prefix_sum(l - 1)
-    }
-}
-
-/// 1-indexed dense 2D Fenwick tree for point-add and subrectangle sums over `1..=n` x `1..=m`.
-/// `range(r1, c1, r2, c2)` is inclusive `[r1, r2] x [c1, c2]`.
-/// O(log n * log m) per operation, O(n * m) memory.
-#[derive(Clone, Debug)]
-pub struct Fenwick2D<T> {
-    pub n: usize,
-    pub m: usize,
-    pub data: Vec<T>,
-}
-
-impl<T: Default + Copy> Fenwick2D<T> {
-    pub fn new(n: usize, m: usize) -> Self {
-        Self {
-            n,
-            m,
-            data: vec![T::default(); (n + 1) * (m + 1)],
-        }
-    }
-}
-
-impl<T: Default + Copy + AddAssign> Fenwick2D<T> {
-    /// Does `a[i][j] += x` (1-indexed).
-    pub fn add(&mut self, mut i: usize, j: usize, x: T) {
+    /// Does `a[idx] = op(a[idx], x)` (1-indexed).
+    pub fn add(&mut self, idx: [usize; D], x: T) {
         assert!(
-            i >= 1 && i <= self.n && j >= 1 && j <= self.m,
-            "Fenwick2D::add index out of bounds"
+            (0..D).all(|d| idx[d] >= 1 && idx[d] <= self.dims[d]),
+            "Fenwick::add index out of bounds"
         );
-        while i <= self.n {
-            let mut j = j;
-            while j <= self.m {
-                self.data[i * (self.m + 1) + j] += x;
-                j += j & j.wrapping_neg();
-            }
-            i += i & i.wrapping_neg();
-        }
+        self.add_axis(0, 0, &idx, x);
     }
 
-    /// Sum over `a[1..=i][1..=j]` (returns `0` when `i == 0 || j == 0`).
-    pub fn prefix(&self, mut i: usize, j: usize) -> T {
-        assert!(i <= self.n && j <= self.m, "Fenwick2D::prefix index out of bounds");
-        let mut res = T::default();
-        while i > 0 {
-            let mut j = j;
-            while j > 0 {
-                res += self.data[i * (self.m + 1) + j];
-                j -= j & j.wrapping_neg();
-            }
-            i -= i & i.wrapping_neg();
-        }
-        res
-    }
-}
-
-impl<T: Default + Copy + AddAssign + Add<Output = T> + Sub<Output = T>> Fenwick2D<T> {
-    /// Sum over inclusive `[r1, r2] x [c1, c2]` (returns `0` when `r1 > r2 || c1 > c2`).
-    pub fn range(&self, r1: usize, c1: usize, r2: usize, c2: usize) -> T {
-        if r1 > r2 || c1 > c2 {
-            return T::default();
-        }
-        assert!(
-            r1 >= 1 && c1 >= 1 && r2 <= self.n && c2 <= self.m,
-            "Fenwick2D::range out of bounds"
-        );
-        self.prefix(r2, c2) + self.prefix(r1 - 1, c1 - 1)
-            - self.prefix(r1 - 1, c2)
-            - self.prefix(r2, c1 - 1)
-    }
-}
-
-/// Offline sparse 2D Fenwick tree over arbitrary 0-indexed `(i64, i64)` coordinates.
-/// Every updated `(x, y)` must be registered via `reserve_point(x, y)` before `build()`.
-/// `prefix(x, y)` sums `<= x, <= y`; `range(x1, y1, x2, y2)` sums inclusive `[x1, x2] x [y1, y2]`.
-/// O(log^2 P) per operation, O(P log P) memory where `P` is the number of reserved points.
-#[derive(Clone, Debug)]
-pub struct CompressedFenwick2D<T> {
-    pts: Vec<(i64, i64)>,
-    xs: Vec<i64>,
-    ys: Vec<Vec<i64>>,
-    bits: Vec<Fenwick<T>>,
-    built: bool,
-}
-
-impl<T: Default + Copy> Default for CompressedFenwick2D<T> {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl<T: Default + Copy> CompressedFenwick2D<T> {
-    pub fn new() -> Self {
-        Self {
-            pts: Vec::new(),
-            xs: Vec::new(),
-            ys: Vec::new(),
-            bits: Vec::new(),
-            built: false,
-        }
-    }
-
-    /// Registers `(x, y)` so it can later be updated via `add(x, y, val)`. Must be called before `build()`.
-    pub fn reserve_point(&mut self, x: i64, y: i64) {
-        assert!(!self.built, "CompressedFenwick2D::reserve_point called after build()");
-        self.pts.push((x, y));
-    }
-
-    /// Compresses all reserved coordinates and initializes internal BITs.
-    pub fn build(&mut self) {
-        assert!(!self.built, "CompressedFenwick2D::build() already called");
-        let pts = std::mem::take(&mut self.pts);
-        self.xs = pts.iter().map(|&(x, _)| x).collect();
-        self.xs.sort_unstable();
-        self.xs.dedup();
-
-        let n = self.xs.len();
-        self.ys = vec![Vec::new(); n + 1];
-        for &(x, y) in &pts {
-            let mut xi = self.xs.binary_search(&x).unwrap() + 1;
-            while xi <= n {
-                self.ys[xi].push(y);
-                xi += xi & xi.wrapping_neg();
-            }
-        }
-
-        self.bits = Vec::with_capacity(n + 1);
-        self.bits.push(Fenwick::new(0));
-        for i in 1..=n {
-            self.ys[i].sort_unstable();
-            self.ys[i].dedup();
-            self.bits.push(Fenwick::new(self.ys[i].len()));
-        }
-        self.built = true;
-    }
-}
-
-impl<T: Default + Copy + AddAssign> CompressedFenwick2D<T> {
-    /// Does `a[x][y] += val` (`(x, y)` must have been reserved before `build()`).
-    pub fn add(&mut self, x: i64, y: i64, val: T) {
-        assert!(self.built, "CompressedFenwick2D::build() must be called first");
-        let mut xi = self
-            .xs
-            .binary_search(&x)
-            .expect("CompressedFenwick2D::add point not reserved")
-            + 1;
-        while xi <= self.xs.len() {
-            let yi = self.ys[xi]
-                .binary_search(&y)
-                .expect("CompressedFenwick2D::add point not reserved")
-                + 1;
-            self.bits[xi].add(yi, val);
-            xi += xi & xi.wrapping_neg();
-        }
-    }
-
-    fn prefix_impl(&self, mut xi: usize, y: i64, inclusive_y: bool) -> T {
-        let mut res = T::default();
-        while xi > 0 {
-            let yi = if inclusive_y {
-                self.ys[xi].partition_point(|&v| v <= y)
+    fn add_axis(&mut self, axis: usize, base: usize, idx: &[usize; D], x: T) {
+        let n = self.dims[axis];
+        let mut i = idx[axis];
+        while i <= n {
+            let k = base * (n + 1) + i;
+            if axis + 1 == D {
+                self.data[k] = Some(self.data[k].map_or(x, |v| (self.op)(v, x)));
             } else {
-                self.ys[xi].partition_point(|&v| v < y)
-            };
-            if yi > 0 {
-                res += self.bits[xi].prefix(yi);
+                self.add_axis(axis + 1, k, idx, x);
             }
-            xi -= xi & xi.wrapping_neg();
+            i += i & i.wrapping_neg();
         }
+    }
+
+    /// Combination of the set values in the box `[1, idx]` (`None` if there are none).
+    pub fn query(&self, idx: [usize; D]) -> Option<T> {
+        assert!(
+            (0..D).all(|d| idx[d] <= self.dims[d]),
+            "Fenwick::query index out of bounds"
+        );
+        let mut res = None;
+        self.query_axis(0, 0, &idx, &mut res);
         res
     }
 
-    /// Sum over all reserved points with `px <= x` and `py <= y`.
-    pub fn prefix(&self, x: i64, y: i64) -> T {
-        assert!(self.built, "CompressedFenwick2D::build() must be called first");
-        let xi = self.xs.partition_point(|&v| v <= x);
-        self.prefix_impl(xi, y, true)
+    fn query_axis(&self, axis: usize, base: usize, idx: &[usize; D], res: &mut Option<T>) {
+        let mut i = idx[axis];
+        while i > 0 {
+            let k = base * (self.dims[axis] + 1) + i;
+            if axis + 1 == D {
+                if let Some(v) = self.data[k] {
+                    *res = Some(res.map_or(v, |r| (self.op)(v, r)));
+                }
+            } else {
+                self.query_axis(axis + 1, k, idx, res);
+            }
+            i -= i & i.wrapping_neg();
+        }
+    }
+
+    /// Combination over the inclusive box `[lo, hi]`, for an `op` that can be undone:
+    /// `inv(op(a, b), b) == a` (e.g. `|a, b| a - b` for sum, `|a, b| a ^ b` for xor).
+    /// Do not use with max, min or gcd. Returns `None` if the box is empty (some `lo > hi`)
+    /// or nothing is set in `[1, hi]`. O(2^D) queries.
+    pub fn range(&self, lo: [usize; D], hi: [usize; D], inv: impl Fn(T, T) -> T) -> Option<T> {
+        if (0..D).any(|d| lo[d] > hi[d]) {
+            return None;
+        }
+        assert!((0..D).all(|d| lo[d] >= 1), "Fenwick::range is 1-indexed");
+        let (mut plus, mut minus) = (None, None);
+        // Inclusion-exclusion: bit `d` of `mask` picks the corner below `lo[d]`.
+        for mask in 0..1usize << D {
+            let corner =
+                std::array::from_fn(|d| if mask >> d & 1 == 1 { lo[d] - 1 } else { hi[d] });
+            let side = if mask.count_ones() % 2 == 0 {
+                &mut plus
+            } else {
+                &mut minus
+            };
+            if let Some(v) = self.query(corner) {
+                *side = Some(side.map_or(v, |s| (self.op)(s, v)));
+            }
+        }
+        plus.map(|p| minus.map_or(p, |m| inv(p, m)))
     }
 }
 
-impl<T: Default + Copy + AddAssign + Add<Output = T> + Sub<Output = T>> CompressedFenwick2D<T> {
-    /// Sum over inclusive `[x1, x2] x [y1, y2]` (returns `0` when `x1 > x2 || y1 > y2`).
-    pub fn range(&self, x1: i64, y1: i64, x2: i64, y2: i64) -> T {
-        assert!(self.built, "CompressedFenwick2D::build() must be called first");
-        if x1 > x2 || y1 > y2 {
-            return T::default();
+impl<T: Copy + PartialOrd, F: Fn(T, T) -> T, const D: usize> Fenwick<T, F, D> {
+    /// Lexicographically smallest `idx` with `query(idx) >= Some(target)`, or `None` if there is none.
+    /// Prefixes must be non-decreasing (max, or sum of non-negative values).
+    /// Searches one axis at a time, O(product of log n_d) per axis.
+    pub fn lower_bound(&self, target: T) -> Option<[usize; D]> {
+        let mut idx = self.dims;
+        if idx.contains(&0) || self.query(idx) < Some(target) {
+            return None;
         }
-        let x2_i = self.xs.partition_point(|&v| v <= x2);
-        let x1_i = self.xs.partition_point(|&v| v < x1);
-        self.prefix_impl(x2_i, y2, true)
-            + self.prefix_impl(x1_i, y1, false)
-            - self.prefix_impl(x1_i, y2, true)
-            - self.prefix_impl(x2_i, y1, false)
+        // Earlier axes are already fixed, later ones are still at their maximum.
+        for axis in 0..D {
+            let n = self.dims[axis];
+            let mut pos = 0;
+            let mut acc = None;
+            let mut step = 1usize << n.ilog2();
+            while step > 0 {
+                let next = pos + step;
+                if next <= n {
+                    let mut cand = acc;
+                    idx[axis] = next;
+                    self.query_node(axis, 0, 0, &idx, &mut cand);
+                    if cand < Some(target) {
+                        pos = next;
+                        acc = cand;
+                    }
+                }
+                step >>= 1;
+            }
+            idx[axis] = pos + 1;
+        }
+        Some(idx)
+    }
+
+    /// Like `query_axis`, but on axis `pinned` visits only the node `idx[pinned]`.
+    fn query_node(
+        &self,
+        pinned: usize,
+        axis: usize,
+        base: usize,
+        idx: &[usize; D],
+        res: &mut Option<T>,
+    ) {
+        let mut i = idx[axis];
+        while i > 0 {
+            let k = base * (self.dims[axis] + 1) + i;
+            if axis + 1 == D {
+                if let Some(v) = self.data[k] {
+                    *res = Some(res.map_or(v, |r| (self.op)(r, v)));
+                }
+            } else {
+                self.query_node(pinned, axis + 1, k, idx, res);
+            }
+            if axis == pinned {
+                break;
+            }
+            i -= i & i.wrapping_neg();
+        }
     }
 }
 
@@ -418,117 +162,89 @@ mod tests {
     use super::*;
     use rand::{rngs::StdRng, Rng, SeedableRng};
 
-    #[test]
-    fn prefix_max_vs_brute() {
-        let mut rng = StdRng::seed_from_u64(1);
+    /// Random adds against a brute-force map, checking `query` (and `range` when `inv` is given).
+    fn check<const D: usize>(
+        seed: u64,
+        max_side: usize,
+        op: fn(i64, i64) -> i64,
+        inv: Option<fn(i64, i64) -> i64>,
+    ) {
+        let mut rng = StdRng::seed_from_u64(seed);
         for _ in 0..100 {
-            let n = rng.gen_range(1..30);
-            let mut ft = PrefixMaxFenwick::new(n);
-            let mut a = vec![0i64; n + 1];
-            for _ in 0..80 {
-                let i = rng.gen_range(1..=n);
-                if rng.gen_bool(0.5) {
+            let dims: [usize; D] = std::array::from_fn(|_| rng.gen_range(1..=max_side));
+            let mut ft = Fenwick::new(dims, op);
+            let mut added: Vec<([usize; D], i64)> = Vec::new();
+            for _ in 0..60 {
+                if rng.gen_bool(0.3) {
+                    let i = std::array::from_fn(|d| rng.gen_range(1..=dims[d]));
                     let x = rng.gen_range(-50..100);
                     ft.add(i, x);
-                    a[i] = a[i].max(x);
-                } else {
-                    let expected = *a[1..=i].iter().max().unwrap();
-                    assert_eq!(ft.max(i), expected.max(0));
+                    added.push((i, x));
+                    continue;
+                }
+                let brute = |lo: [usize; D], hi: [usize; D]| {
+                    added
+                        .iter()
+                        .filter(|(p, _)| (0..D).all(|d| lo[d] <= p[d] && p[d] <= hi[d]))
+                        .map(|&(_, x)| x)
+                        .reduce(op)
+                };
+                let hi: [usize; D] = std::array::from_fn(|d| rng.gen_range(0..=dims[d]));
+                assert_eq!(ft.query(hi), brute([1; D], hi));
+                if let Some(inv) = inv {
+                    let lo = std::array::from_fn(|d| rng.gen_range(1..=dims[d]));
+                    let got = ft.range(lo, hi, inv);
+                    if (0..D).any(|d| lo[d] > hi[d]) {
+                        assert_eq!(got, None);
+                    } else {
+                        assert_eq!(got.unwrap_or(0), brute(lo, hi).unwrap_or(0));
+                    }
                 }
             }
-            assert_eq!(ft.max(0), 0);
-        }
-    }
-
-    #[test]
-    fn prefix_max_2d_vs_brute() {
-        let mut rng = StdRng::seed_from_u64(6);
-        for _ in 0..100 {
-            let (n, m) = (rng.gen_range(1..8), rng.gen_range(1..8));
-            let mut ft = PrefixMaxFenwick2D::new(n, m);
-            let mut a = vec![vec![i64::MIN; m + 1]; n + 1];
-            for _ in 0..50 {
-                let (i, j) = (rng.gen_range(1..=n), rng.gen_range(1..=m));
-                if rng.gen_bool(0.5) {
-                    let x = rng.gen_range(-100..100);
-                    ft.add(i, j, x);
-                    a[i][j] = a[i][j].max(x);
-                } else {
-                    let expected = (1..=i).flat_map(|r| a[r][1..=j].to_vec()).max().unwrap();
-                    assert_eq!(ft.max(i, j), expected);
-                }
-            }
-            assert_eq!(ft.max(0, m), i64::MIN);
         }
     }
 
     #[test]
     fn fenwick_vs_brute() {
-        let mut rng = StdRng::seed_from_u64(11);
-        for _ in 0..120 {
-            let n = rng.gen_range(0..40);
-            let mut ft = Fenwick::<i64>::new(n);
-            let mut a = vec![0i64; n + 1];
-            for _ in 0..120 {
-                if n == 0 {
-                    assert_eq!(ft.prefix(0), 0);
-                    assert_eq!(ft.range(1, 0), 0);
-                    assert_eq!(ft.lower_bound(0), 1);
-                    assert_eq!(ft.lower_bound(5), 1);
-                    continue;
-                }
-                match rng.gen_range(0..3) {
-                    0 => {
-                        let i = rng.gen_range(1..=n);
-                        let x = rng.gen_range(-50..=50);
-                        ft.add(i, x);
-                        a[i] += x;
-                    }
-                    1 => {
-                        let i = rng.gen_range(0..=n);
-                        let expected: i64 = a[1..=i].iter().sum();
-                        assert_eq!(ft.prefix(i), expected);
-                    }
-                    _ => {
-                        let l = rng.gen_range(1..=n);
-                        let r = rng.gen_range(1..=n);
-                        let expected: i64 = if l > r { 0 } else { a[l..=r].iter().sum() };
-                        assert_eq!(ft.range(l, r), expected);
-                    }
-                }
-            }
+        let sum: fn(i64, i64) -> i64 = |a, b| a + b;
+        let sub: fn(i64, i64) -> i64 = |a, b| a - b;
+        for (op, inv) in [
+            (i64::max as fn(_, _) -> _, None),
+            (i64::min, None),
+            (sum, Some(sub)),
+        ] {
+            check::<1>(1, 30, op, inv);
+            check::<2>(2, 8, op, inv);
+            check::<3>(3, 5, op, inv);
         }
     }
 
-    #[test]
-    fn fenwick_lower_bound_vs_brute() {
-        let mut rng = StdRng::seed_from_u64(22);
+    fn check_lower_bound<const D: usize>(seed: u64, max_side: usize, op: fn(u64, u64) -> u64) {
+        let mut rng = StdRng::seed_from_u64(seed);
         for _ in 0..150 {
-            let n = rng.gen_range(0..40);
-            let mut ft = Fenwick::<u64>::new(n);
-            let mut a = vec![0u64; n + 1];
-            for _ in 0..100 {
-                if n > 0 && rng.gen_bool(0.5) {
-                    let i = rng.gen_range(1..=n);
-                    let x = rng.gen_range(0..=15);
-                    ft.add(i, x);
-                    a[i] += x;
+            let dims: [usize; D] = std::array::from_fn(|_| rng.gen_range(0..=max_side));
+            let mut ft = Fenwick::new(dims, op);
+            // Every index of the grid, in lexicographic order.
+            let mut all = vec![[0usize; D]];
+            for d in 0..D {
+                all = all
+                    .iter()
+                    .flat_map(|&p| {
+                        (1..=dims[d]).map(move |i| {
+                            let mut q = p;
+                            q[d] = i;
+                            q
+                        })
+                    })
+                    .collect();
+            }
+            for _ in 0..60 {
+                if !all.is_empty() && rng.gen_bool(0.3) {
+                    let i = all[rng.gen_range(0..all.len())];
+                    ft.add(i, rng.gen_range(0..=15));
                 } else {
-                    let total: u64 = a[1..=n].iter().sum();
-                    let target = if total == 0 {
-                        rng.gen_range(0..=3)
-                    } else {
-                        rng.gen_range(0..=total + 5)
-                    };
-                    let mut pref = 0u64;
-                    let mut expected = n + 1;
-                    for i in 1..=n {
-                        pref += a[i];
-                        if pref >= target {
-                            expected = i;
-                            break;
-                        }
-                    }
+                    let target = rng.gen_range(0..=60);
+                    let expected = all.iter().copied().find(|&i| ft.query(i) >= Some(target));
                     assert_eq!(ft.lower_bound(target), expected);
                 }
             }
@@ -536,129 +252,12 @@ mod tests {
     }
 
     #[test]
-    fn range_fenwick_vs_brute() {
-        let mut rng = StdRng::seed_from_u64(33);
-        for _ in 0..120 {
-            let n = rng.gen_range(0..40);
-            let mut ft = RangeFenwick::<i64>::new(n);
-            let mut a = vec![0i64; n + 1];
-            for _ in 0..120 {
-                if n == 0 {
-                    assert_eq!(ft.prefix_sum(0), 0);
-                    assert_eq!(ft.range_sum(1, 0), 0);
-                    ft.range_add(1, 0, 10);
-                    continue;
-                }
-                match rng.gen_range(0..3) {
-                    0 => {
-                        let l = rng.gen_range(1..=n);
-                        let r = rng.gen_range(1..=n);
-                        let x = rng.gen_range(-50..=50);
-                        ft.range_add(l, r, x);
-                        if l <= r {
-                            for v in &mut a[l..=r] {
-                                *v += x;
-                            }
-                        }
-                    }
-                    1 => {
-                        let i = rng.gen_range(0..=n);
-                        let expected: i64 = a[1..=i].iter().sum();
-                        assert_eq!(ft.prefix_sum(i), expected);
-                    }
-                    _ => {
-                        let l = rng.gen_range(1..=n);
-                        let r = rng.gen_range(1..=n);
-                        let expected: i64 = if l > r { 0 } else { a[l..=r].iter().sum() };
-                        assert_eq!(ft.range_sum(l, r), expected);
-                    }
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn fenwick_2d_vs_brute() {
-        let mut rng = StdRng::seed_from_u64(44);
-        for _ in 0..100 {
-            let (n, m) = (rng.gen_range(1..12), rng.gen_range(1..12));
-            let mut ft = Fenwick2D::<i64>::new(n, m);
-            let mut a = vec![vec![0i64; m + 1]; n + 1];
-            for _ in 0..100 {
-                match rng.gen_range(0..3) {
-                    0 => {
-                        let (i, j) = (rng.gen_range(1..=n), rng.gen_range(1..=m));
-                        let x = rng.gen_range(-50..=50);
-                        ft.add(i, j, x);
-                        a[i][j] += x;
-                    }
-                    1 => {
-                        let (i, j) = (rng.gen_range(0..=n), rng.gen_range(0..=m));
-                        let expected: i64 = (1..=i).flat_map(|r| a[r][1..=j].iter()).sum();
-                        assert_eq!(ft.prefix(i, j), expected);
-                    }
-                    _ => {
-                        let (r1, r2) = (rng.gen_range(1..=n), rng.gen_range(1..=n));
-                        let (c1, c2) = (rng.gen_range(1..=m), rng.gen_range(1..=m));
-                        let expected: i64 = if r1 > r2 || c1 > c2 {
-                            0
-                        } else {
-                            (r1..=r2).flat_map(|r| a[r][c1..=c2].iter()).sum()
-                        };
-                        assert_eq!(ft.range(r1, c1, r2, c2), expected);
-                    }
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn compressed_fenwick_2d_vs_brute() {
-        use std::collections::HashMap;
-        let mut rng = StdRng::seed_from_u64(55);
-        for _ in 0..100 {
-            let p = rng.gen_range(0..40);
-            let mut pts = Vec::with_capacity(p);
-            let mut ft = CompressedFenwick2D::<i64>::new();
-            for _ in 0..p {
-                let x = rng.gen_range(-20..=20);
-                let y = rng.gen_range(-20..=20);
-                pts.push((x, y));
-                ft.reserve_point(x, y);
-            }
-            ft.build();
-            let mut map: HashMap<(i64, i64), i64> = HashMap::new();
-            for _ in 0..120 {
-                if !pts.is_empty() && rng.gen_bool(0.4) {
-                    let (x, y) = pts[rng.gen_range(0..pts.len())];
-                    let val = rng.gen_range(-50..=50);
-                    ft.add(x, y, val);
-                    *map.entry((x, y)).or_default() += val;
-                } else if rng.gen_bool(0.5) {
-                    let x = rng.gen_range(-25..=25);
-                    let y = rng.gen_range(-25..=25);
-                    let expected: i64 = map
-                        .iter()
-                        .filter(|&(&(px, py), _)| px <= x && py <= y)
-                        .map(|(_, &v)| v)
-                        .sum();
-                    assert_eq!(ft.prefix(x, y), expected);
-                } else {
-                    let x1 = rng.gen_range(-25..=25);
-                    let x2 = rng.gen_range(-25..=25);
-                    let y1 = rng.gen_range(-25..=25);
-                    let y2 = rng.gen_range(-25..=25);
-                    let expected: i64 = if x1 > x2 || y1 > y2 {
-                        0
-                    } else {
-                        map.iter()
-                            .filter(|&(&(px, py), _)| (x1..=x2).contains(&px) && (y1..=y2).contains(&py))
-                            .map(|(_, &v)| v)
-                            .sum()
-                    };
-                    assert_eq!(ft.range(x1, y1, x2, y2), expected);
-                }
-            }
+    fn fenwick_lower_bound_vs_brute() {
+        let ops: [fn(u64, u64) -> u64; 2] = [u64::max, |a, b| a + b];
+        for op in ops {
+            check_lower_bound::<1>(22, 40, op);
+            check_lower_bound::<2>(23, 8, op);
+            check_lower_bound::<3>(24, 5, op);
         }
     }
 }

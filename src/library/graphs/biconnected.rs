@@ -235,7 +235,8 @@ mod tests {
             assert_eq!(tree_edges, bridges.len());
 
             // Check that bridge removals disconnect endpoints and non-bridge edges keep endpoints in same comp
-            let mut bridge_set: Vec<_> = bridges.iter().map(|&(u, v)| (u.min(v), u.max(v))).collect();
+            let mut bridge_set: Vec<_> =
+                bridges.iter().map(|&(u, v)| (u.min(v), u.max(v))).collect();
             bridge_set.sort();
             for &(u, v) in &edges {
                 let key = (u.min(v), u.max(v));

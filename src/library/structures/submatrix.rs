@@ -29,8 +29,14 @@ impl<T: Copy + Default + Add<Output = T> + Sub<Output = T>> SubMatrix<T> {
 
     /// Returns the sum over `[r1, r2) x [c1, c2)`. Panics if out of bounds or inverted.
     pub fn sum(&self, r1: usize, c1: usize, r2: usize, c2: usize) -> T {
-        assert!(r1 <= r2 && r2 <= self.rows, "invalid row range [{r1}, {r2})");
-        assert!(c1 <= c2 && c2 <= self.cols, "invalid col range [{c1}, {c2})");
+        assert!(
+            r1 <= r2 && r2 <= self.rows,
+            "invalid row range [{r1}, {r2})"
+        );
+        assert!(
+            c1 <= c2 && c2 <= self.cols,
+            "invalid col range [{c1}, {c2})"
+        );
         let stride = self.cols + 1;
         (self.pref[r2 * stride + c2] - self.pref[r1 * stride + c2])
             - (self.pref[r2 * stride + c1] - self.pref[r1 * stride + c1])

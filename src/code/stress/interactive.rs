@@ -164,7 +164,10 @@ pub fn interact<I: BufRead, O: Write>(
                 "?" => {
                     queries += 1;
                     if queries > MAX_QUERIES {
-                        return reject(output, format!("test {tc}: more than {MAX_QUERIES} queries"));
+                        return reject(
+                            output,
+                            format!("test {tc}: more than {MAX_QUERIES} queries"),
+                        );
                     }
                     match input.i64() {
                         1 => {
@@ -174,7 +177,10 @@ pub fn interact<I: BufRead, O: Write>(
                             }
                             let vs: Vec<i64> = input.vec(k as usize);
                             if let Some(v) = vs.iter().find(|&&v| !in_range(v)) {
-                                return reject(output, format!("test {tc}: vertex {v} out of range"));
+                                return reject(
+                                    output,
+                                    format!("test {tc}: vertex {v} out of range"),
+                                );
                             }
                             if vs.iter().collect::<HashSet<_>>().len() != vs.len() {
                                 return reject(output, format!("test {tc}: repeated vertices"));
@@ -185,7 +191,10 @@ pub fn interact<I: BufRead, O: Write>(
                         2 => {
                             let (u, v) = (input.i64(), input.i64());
                             if !in_range(u) || !in_range(v) || u == v {
-                                return reject(output, format!("test {tc}: invalid edge query {u} {v}"));
+                                return reject(
+                                    output,
+                                    format!("test {tc}: invalid edge query {u} {v}"),
+                                );
                             }
                             writeln!(output, "{}", adj[u as usize][v as usize] as i32).unwrap();
                         }
@@ -206,7 +215,12 @@ pub fn interact<I: BufRead, O: Write>(
                     }
                     break;
                 }
-                other => return reject(output, format!("test {tc}: expected '?' or '!', got {other:?}")),
+                other => {
+                    return reject(
+                        output,
+                        format!("test {tc}: expected '?' or '!', got {other:?}"),
+                    )
+                }
             }
         }
     }

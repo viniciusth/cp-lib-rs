@@ -48,7 +48,13 @@ mod tests {
 
     #[test]
     fn small() {
-        let adj = vec![vec![(1, 4), (2, 1)], vec![(3, 1)], vec![(1, 2), (3, 5)], vec![], vec![]];
+        let adj = vec![
+            vec![(1, 4), (2, 1)],
+            vec![(3, 1)],
+            vec![(1, 2), (3, 5)],
+            vec![],
+            vec![],
+        ];
         let (dist, par) = dijkstra(&adj, 0);
         assert_eq!(dist, vec![0, 3, 1, 4, i64::MAX]);
         assert_eq!(restore_path(&par, 3), vec![0, 2, 1, 3]);
@@ -66,7 +72,11 @@ mod tests {
                 fw[i][i] = 0;
             }
             for _ in 0..m {
-                let (u, v, w) = (rng.gen_range(0..n), rng.gen_range(0..n), rng.gen_range(0..10));
+                let (u, v, w) = (
+                    rng.gen_range(0..n),
+                    rng.gen_range(0..n),
+                    rng.gen_range(0..10),
+                );
                 adj[u].push((v, w));
                 fw[u][v] = fw[u][v].min(w);
             }
@@ -90,7 +100,14 @@ mod tests {
                     assert_eq!(path[0], s);
                     let len: i64 = path
                         .windows(2)
-                        .map(|e| adj[e[0]].iter().filter(|x| x.0 == e[1]).map(|x| x.1).min().unwrap())
+                        .map(|e| {
+                            adj[e[0]]
+                                .iter()
+                                .filter(|x| x.0 == e[1])
+                                .map(|x| x.1)
+                                .min()
+                                .unwrap()
+                        })
                         .sum();
                     assert_eq!(len, dist[t]);
                 }

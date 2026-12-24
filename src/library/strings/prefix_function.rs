@@ -1,4 +1,3 @@
-
 pub fn prefix_function(s: &[u8]) -> Vec<usize> {
     let n = s.len();
     let mut pi = vec![0; n];
@@ -32,13 +31,16 @@ impl Matcher {
 
     /// Returns the indices of the text where the pattern starts.
     pub fn matches(&self) -> impl Iterator<Item = usize> + '_ {
-        self.pi[self.pattern_len + 1..].iter().enumerate().filter_map(move |(i, &x)| {
-            if x == self.pattern_len {
-                Some(i + 1 - self.pattern_len)
-            } else {
-                None
-            }
-        })
+        self.pi[self.pattern_len + 1..]
+            .iter()
+            .enumerate()
+            .filter_map(move |(i, &x)| {
+                if x == self.pattern_len {
+                    Some(i + 1 - self.pattern_len)
+                } else {
+                    None
+                }
+            })
     }
 
     /// Returns the amount of characters matched for each prefix of the text.
@@ -51,7 +53,8 @@ impl Matcher {
 /// `aut[i][c]` is the next matched prefix length from state `i` on byte `base + c as u8`.
 pub fn kmp_automaton<const ALPHA: usize>(s: &[u8], base: u8) -> Vec<[usize; ALPHA]> {
     debug_assert!(
-        s.iter().all(|&b| b >= base && ((b - base) as usize) < ALPHA),
+        s.iter()
+            .all(|&b| b >= base && ((b - base) as usize) < ALPHA),
         "byte outside [base, base + ALPHA)"
     );
     let n = s.len();

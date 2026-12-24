@@ -22,18 +22,30 @@ pub trait FracInt: Copy + Ord + PartialEq + fmt::Debug + fmt::Display {
 }
 
 impl FracInt for i32 {
-    fn to_i128(self) -> i128 { self as i128 }
-    fn from_i128(v: i128) -> Self { v as i32 }
+    fn to_i128(self) -> i128 {
+        self as i128
+    }
+    fn from_i128(v: i128) -> Self {
+        v as i32
+    }
 }
 
 impl FracInt for i64 {
-    fn to_i128(self) -> i128 { self as i128 }
-    fn from_i128(v: i128) -> Self { v as i64 }
+    fn to_i128(self) -> i128 {
+        self as i128
+    }
+    fn from_i128(v: i128) -> Self {
+        v as i64
+    }
 }
 
 impl FracInt for i128 {
-    fn to_i128(self) -> i128 { self }
-    fn from_i128(v: i128) -> Self { v }
+    fn to_i128(self) -> i128 {
+        self
+    }
+    fn from_i128(v: i128) -> Self {
+        v
+    }
 }
 
 fn gcd_i128(mut a: i128, mut b: i128) -> i128 {
@@ -164,21 +176,33 @@ impl<T: FracInt> Div for Fraction<T> {
 }
 
 impl<T: FracInt> AddAssign for Fraction<T> {
-    fn add_assign(&mut self, rhs: Self) { *self = *self + rhs; }
+    fn add_assign(&mut self, rhs: Self) {
+        *self = *self + rhs;
+    }
 }
 impl<T: FracInt> SubAssign for Fraction<T> {
-    fn sub_assign(&mut self, rhs: Self) { *self = *self - rhs; }
+    fn sub_assign(&mut self, rhs: Self) {
+        *self = *self - rhs;
+    }
 }
 impl<T: FracInt> MulAssign for Fraction<T> {
-    fn mul_assign(&mut self, rhs: Self) { *self = *self * rhs; }
+    fn mul_assign(&mut self, rhs: Self) {
+        *self = *self * rhs;
+    }
 }
 impl<T: FracInt> DivAssign for Fraction<T> {
-    fn div_assign(&mut self, rhs: Self) { *self = *self / rhs; }
+    fn div_assign(&mut self, rhs: Self) {
+        *self = *self / rhs;
+    }
 }
 
 impl<T: FracInt> Ring for Fraction<T> {
-    fn zero() -> Self { Self::from_i128_pair(0, 1) }
-    fn one() -> Self { Self::from_i128_pair(1, 1) }
+    fn zero() -> Self {
+        Self::from_i128_pair(0, 1)
+    }
+    fn one() -> Self {
+        Self::from_i128_pair(1, 1)
+    }
 }
 
 #[cfg(test)]

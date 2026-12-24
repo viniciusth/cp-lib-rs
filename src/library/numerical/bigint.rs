@@ -47,7 +47,9 @@ fn trimmed(s: &[u32]) -> &[u32] {
 }
 
 fn cmp_mag(a: &[u32], b: &[u32]) -> Ordering {
-    a.len().cmp(&b.len()).then_with(|| a.iter().rev().cmp(b.iter().rev()))
+    a.len()
+        .cmp(&b.len())
+        .then_with(|| a.iter().rev().cmp(b.iter().rev()))
 }
 
 /// `a += b`. Touches only `b.len()` limbs plus the carry chain.
@@ -269,7 +271,10 @@ fn divmod_mag(a: &[u32], b: &[u32]) -> (Vec<u32>, Vec<u32>) {
 impl BigInt {
     fn from_parts(neg: bool, mut mag: Vec<u32>) -> Self {
         trim(&mut mag);
-        Self { neg: neg && !mag.is_empty(), mag }
+        Self {
+            neg: neg && !mag.is_empty(),
+            mag,
+        }
     }
 
     fn from_u128(neg: bool, mut x: u128) -> Self {
@@ -290,7 +295,10 @@ impl BigInt {
     }
 
     pub fn abs(&self) -> Self {
-        Self { neg: false, mag: self.mag.clone() }
+        Self {
+            neg: false,
+            mag: self.mag.clone(),
+        }
     }
 
     pub fn pow(&self, e: u64) -> Self {
@@ -304,13 +312,19 @@ impl BigInt {
     /// Truncating division by a small value; the remainder has the sign of `self`.
     pub fn divmod_small(&self, d: u32) -> (Self, i64) {
         let (q, r) = divmod_small_mag(&self.mag, d);
-        (Self::from_parts(self.neg, q), if self.neg { -(r as i64) } else { r as i64 })
+        (
+            Self::from_parts(self.neg, q),
+            if self.neg { -(r as i64) } else { r as i64 },
+        )
     }
 
     /// Truncating division; the remainder has the sign of `self`.
     pub fn divmod(&self, other: &Self) -> (Self, Self) {
         let (q, r) = divmod_mag(&self.mag, &other.mag);
-        (Self::from_parts(self.neg != other.neg, q), Self::from_parts(self.neg, r))
+        (
+            Self::from_parts(self.neg != other.neg, q),
+            Self::from_parts(self.neg, r),
+        )
     }
 
     /// Parses `s` (optional `+`/`-` sign, digits `0-9a-zA-Z`) in the given base, 2..=36.
@@ -426,7 +440,11 @@ impl FromStr for BigInt {
         let mut end = b.len();
         while end > 0 {
             let start = end.saturating_sub(9);
-            mag.push(b[start..end].iter().fold(0, |acc, &c| acc * 10 + (c - b'0') as u32));
+            mag.push(
+                b[start..end]
+                    .iter()
+                    .fold(0, |acc, &c| acc * 10 + (c - b'0') as u32),
+            );
             end = start;
         }
         Ok(Self::from_parts(neg, mag))
@@ -478,7 +496,10 @@ impl Ring for BigInt {
     }
 
     fn one() -> Self {
-        Self { neg: false, mag: vec![1] }
+        Self {
+            neg: false,
+            mag: vec![1],
+        }
     }
 }
 
@@ -559,14 +580,22 @@ impl Add<BigInt> for BigInt {
     type Output = BigInt;
     fn add(self, r: BigInt) -> BigInt {
         // Reuse the longer buffer so it is less likely to need to grow.
-        if self.mag.len() >= r.mag.len() { self + &r } else { r + &self }
+        if self.mag.len() >= r.mag.len() {
+            self + &r
+        } else {
+            r + &self
+        }
     }
 }
 
 impl Add<&BigInt> for &BigInt {
     type Output = BigInt;
     fn add(self, r: &BigInt) -> BigInt {
-        if self.mag.len() >= r.mag.len() { self.clone() + r } else { r.clone() + self }
+        if self.mag.len() >= r.mag.len() {
+            self.clone() + r
+        } else {
+            r.clone() + self
+        }
     }
 }
 
@@ -588,14 +617,22 @@ impl Sub<BigInt> for &BigInt {
 impl Sub<BigInt> for BigInt {
     type Output = BigInt;
     fn sub(self, r: BigInt) -> BigInt {
-        if self.mag.len() >= r.mag.len() { self - &r } else { -(r - &self) }
+        if self.mag.len() >= r.mag.len() {
+            self - &r
+        } else {
+            -(r - &self)
+        }
     }
 }
 
 impl Sub<&BigInt> for &BigInt {
     type Output = BigInt;
     fn sub(self, r: &BigInt) -> BigInt {
-        if self.mag.len() >= r.mag.len() { self.clone() - r } else { -(r.clone() - self) }
+        if self.mag.len() >= r.mag.len() {
+            self.clone() - r
+        } else {
+            -(r.clone() - self)
+        }
     }
 }
 
@@ -754,15 +791,25 @@ mod tests {
             if rng.next() & 1 == 1 {
                 s = s.to_uppercase();
             }
-            assert_eq!(BigInt::from_base(&s, base).unwrap().to_i128(), Some(x), "{s} base {base}");
+            assert_eq!(
+                BigInt::from_base(&s, base).unwrap().to_i128(),
+                Some(x),
+                "{s} base {base}"
+            );
         }
     }
 
     #[test]
     fn from_base_big_and_errors() {
         let two_200 = BigInt::from(2).pow(200);
-        assert_eq!(BigInt::from_base(&format!("1{}", "0".repeat(200)), 2).unwrap(), two_200);
-        assert_eq!(BigInt::from_base(&format!("-1{}", "0".repeat(50)), 16).unwrap(), -two_200);
+        assert_eq!(
+            BigInt::from_base(&format!("1{}", "0".repeat(200)), 2).unwrap(),
+            two_200
+        );
+        assert_eq!(
+            BigInt::from_base(&format!("-1{}", "0".repeat(50)), 16).unwrap(),
+            -two_200
+        );
         assert_eq!(BigInt::from_base("-0", 7).unwrap(), BigInt::zero());
         assert!(BigInt::from_base("102", 2).is_err());
         assert!(BigInt::from_base("", 16).is_err());
@@ -776,7 +823,11 @@ mod tests {
         for _ in 0..20000 {
             let x = ((rng.next() as i128) << 63 | rng.next() as i128) >> (rng.next() % 127);
             let base = 2 + (rng.next() % 35) as u32;
-            assert_eq!(BigInt::from(x).to_base(base), i128_to_base(x, base), "{x} base {base}");
+            assert_eq!(
+                BigInt::from(x).to_base(base),
+                i128_to_base(x, base),
+                "{x} base {base}"
+            );
         }
     }
 
@@ -848,7 +899,10 @@ mod tests {
 
     #[test]
     fn pow_and_format() {
-        assert_eq!(BigInt::from(2).pow(100).to_string(), "1267650600228229401496703205376");
+        assert_eq!(
+            BigInt::from(2).pow(100).to_string(),
+            "1267650600228229401496703205376"
+        );
         assert_eq!(BigInt::from(-3).pow(3), BigInt::from(-27));
         assert_eq!("-000".parse::<BigInt>().unwrap(), BigInt::zero());
         assert_eq!(BigInt::zero().to_string(), "0");

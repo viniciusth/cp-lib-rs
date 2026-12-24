@@ -17,7 +17,7 @@ where
     }
 }
 
-impl <T, const DIMS: usize> Index<[usize; DIMS]> for DVec<T, DIMS> {
+impl<T, const DIMS: usize> Index<[usize; DIMS]> for DVec<T, DIMS> {
     type Output = T;
 
     fn index(&self, index: [usize; DIMS]) -> &Self::Output {
@@ -31,7 +31,7 @@ impl <T, const DIMS: usize> Index<[usize; DIMS]> for DVec<T, DIMS> {
     }
 }
 
-impl <T, const DIMS: usize> IndexMut<[usize; DIMS]> for DVec<T, DIMS> {
+impl<T, const DIMS: usize> IndexMut<[usize; DIMS]> for DVec<T, DIMS> {
     fn index_mut(&mut self, index: [usize; DIMS]) -> &mut Self::Output {
         let mut idx = 0;
         let mut mul = 1;

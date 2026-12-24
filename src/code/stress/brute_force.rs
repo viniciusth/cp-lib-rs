@@ -19,7 +19,11 @@ pub fn solve<I: BufRead, O: Write>(
         let (n, m) = (input.usize(), input.usize());
         let s = input.bytes();
         let t = input.bytes();
-        assert!(n + m <= 20, "n + m = {} is too big for the brute force", n + m);
+        assert!(
+            n + m <= 20,
+            "n + m = {} is too big for the brute force",
+            n + m
+        );
 
         let mut seen_s = vec![HashSet::new(); n];
         let mut seen_t = vec![HashSet::new(); m];

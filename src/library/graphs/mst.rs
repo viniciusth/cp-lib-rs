@@ -66,7 +66,11 @@ mod tests {
             let mut adj = vec![vec![]; n];
             let mut raw = Vec::with_capacity(m);
             for _ in 0..m {
-                let (u, v, w) = (rng.gen_range(0..n), rng.gen_range(0..n), rng.gen_range(-5..10));
+                let (u, v, w) = (
+                    rng.gen_range(0..n),
+                    rng.gen_range(0..n),
+                    rng.gen_range(-5..10),
+                );
                 adj[u].push((v, w));
                 adj[v].push((u, w));
                 raw.push((u, v, w));

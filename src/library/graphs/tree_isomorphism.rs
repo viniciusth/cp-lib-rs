@@ -100,7 +100,8 @@ pub fn are_trees_isomorphic(adj1: &[Vec<usize>], adj2: &[Vec<usize>]) -> bool {
     }
     let mut map = HashMap::new();
     let id1 = ahu_canonical_id(adj1, c1[0], &mut map);
-    c2.iter().any(|&r| ahu_canonical_id(adj2, r, &mut map) == id1)
+    c2.iter()
+        .any(|&r| ahu_canonical_id(adj2, r, &mut map) == id1)
 }
 
 #[cfg(test)]

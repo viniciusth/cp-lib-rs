@@ -178,7 +178,10 @@ mod tests {
                 ext.push(nxt);
             }
             for n in [0u64, 1, k as u64, (2 * k + 5) as u64, 60] {
-                assert_eq!(nth_term(&recovered, &s[..recovered.len()], n), ext[n as usize]);
+                assert_eq!(
+                    nth_term(&recovered, &s[..recovered.len()], n),
+                    ext[n as usize]
+                );
                 assert_eq!(nth_term(&true_rec, &s[..k], n), ext[n as usize]);
             }
         }

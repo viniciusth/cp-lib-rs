@@ -40,7 +40,11 @@ impl<M: Monoid> DisjointSparseTable<M> {
 
     /// Queries the monoid product over `[l, r)`. Panics if `l > r` or `r > n`.
     pub fn query(&self, l: usize, r: usize) -> M::Val {
-        assert!(l <= r && r <= self.n, "invalid range [{l}, {r}) for len {}", self.n);
+        assert!(
+            l <= r && r <= self.n,
+            "invalid range [{l}, {r}) for len {}",
+            self.n
+        );
         if l == r {
             return M::id();
         }

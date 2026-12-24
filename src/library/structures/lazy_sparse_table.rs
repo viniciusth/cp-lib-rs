@@ -60,14 +60,17 @@ mod tests {
     fn min_and_gcd() {
         let arr = [12i64, 18, 6, 24, 9, 15];
         let mut st_min = LazySparseTable::new(arr.len(), Rc::new(|a: i64, b: i64| a.min(b)));
-        let mut st_gcd = LazySparseTable::new(arr.len(), Rc::new(|mut a: i64, mut b: i64| {
-            while b != 0 {
-                let t = a % b;
-                a = b;
-                b = t;
-            }
-            a
-        }));
+        let mut st_gcd = LazySparseTable::new(
+            arr.len(),
+            Rc::new(|mut a: i64, mut b: i64| {
+                while b != 0 {
+                    let t = a % b;
+                    a = b;
+                    b = t;
+                }
+                a
+            }),
+        );
         for (i, &v) in arr.iter().enumerate() {
             st_min.set(i, v);
             st_gcd.set(i, v);
@@ -75,14 +78,18 @@ mod tests {
         for l in 0..arr.len() {
             for r in l..arr.len() {
                 let want_min = *arr[l..=r].iter().min().unwrap();
-                let want_gcd = arr[l..=r].iter().copied().reduce(|mut a, mut b| {
-                    while b != 0 {
-                        let t = a % b;
-                        a = b;
-                        b = t;
-                    }
-                    a
-                }).unwrap();
+                let want_gcd = arr[l..=r]
+                    .iter()
+                    .copied()
+                    .reduce(|mut a, mut b| {
+                        while b != 0 {
+                            let t = a % b;
+                            a = b;
+                            b = t;
+                        }
+                        a
+                    })
+                    .unwrap();
                 assert_eq!(st_min.get(l, r), want_min);
                 assert_eq!(st_gcd.get(l, r), want_gcd);
             }

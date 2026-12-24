@@ -24,8 +24,7 @@ fn dist2_i128(a: Point<i64>, b: Point<i64>) -> i128 {
 fn cyclic_argmax<F: Fn(usize, usize) -> Ordering>(n: usize, cmp: F) -> usize {
     let up = |i: usize| cmp((i + 1) % n, i) == Ordering::Greater;
     let is_max = |i: usize| {
-        cmp((i + 1) % n, i) != Ordering::Greater
-            && cmp(i, (i + n - 1) % n) == Ordering::Greater
+        cmp((i + 1) % n, i) != Ordering::Greater && cmp(i, (i + n - 1) % n) == Ordering::Greater
     };
     if is_max(0) {
         return 0;
@@ -531,4 +530,3 @@ mod tests {
         }
     }
 }
-

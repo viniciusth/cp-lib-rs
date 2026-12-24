@@ -38,8 +38,18 @@ impl MinCostMaxFlow {
         }
         let a = self.adj[u].len();
         let b = if u == v { a + 1 } else { self.adj[v].len() };
-        self.adj[u].push(Edge { to: v, rev: b, cap, cost });
-        self.adj[v].push(Edge { to: u, rev: a, cap: 0, cost: -cost });
+        self.adj[u].push(Edge {
+            to: v,
+            rev: b,
+            cap,
+            cost,
+        });
+        self.adj[v].push(Edge {
+            to: u,
+            rev: a,
+            cap: 0,
+            cost: -cost,
+        });
     }
 
     fn init_potentials_spfa(&mut self, s: usize) {
@@ -58,7 +68,10 @@ impl MinCostMaxFlow {
                     dist[e.to] = dist[u] + e.cost;
                     if !in_q[e.to] {
                         cnt[e.to] += 1;
-                        assert!(cnt[e.to] < self.n, "negative cost cycle reachable from source");
+                        assert!(
+                            cnt[e.to] < self.n,
+                            "negative cost cycle reachable from source"
+                        );
                         in_q[e.to] = true;
                         q.push_back(e.to);
                     }
@@ -258,8 +271,15 @@ mod tests {
                 edges.push((u, v, cap, cost));
                 g.add_edge(u, v, cap, cost);
             }
-            let lim = if rng.gen_bool(0.5) { Some(rng.gen_range(0..=15)) } else { None };
-            assert_eq!(g.min_cost_max_flow(0, n - 1, lim), spfa_mcmf(n, &edges, 0, n - 1, lim));
+            let lim = if rng.gen_bool(0.5) {
+                Some(rng.gen_range(0..=15))
+            } else {
+                None
+            };
+            assert_eq!(
+                g.min_cost_max_flow(0, n - 1, lim),
+                spfa_mcmf(n, &edges, 0, n - 1, lim)
+            );
         }
     }
 
@@ -279,8 +299,15 @@ mod tests {
                 edges.push((u, v, cap, cost));
                 g.add_edge(u, v, cap, cost);
             }
-            let lim = if rng.gen_bool(0.5) { Some(rng.gen_range(0..=12)) } else { None };
-            assert_eq!(g.min_cost_max_flow(0, n - 1, lim), spfa_mcmf(n, &edges, 0, n - 1, lim));
+            let lim = if rng.gen_bool(0.5) {
+                Some(rng.gen_range(0..=12))
+            } else {
+                None
+            };
+            assert_eq!(
+                g.min_cost_max_flow(0, n - 1, lim),
+                spfa_mcmf(n, &edges, 0, n - 1, lim)
+            );
         }
     }
 }

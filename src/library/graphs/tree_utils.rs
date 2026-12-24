@@ -58,7 +58,10 @@ pub fn tree_diameter_weighted(adj: &[Vec<(usize, i64)>]) -> (i64, usize, usize, 
                 far = u;
             }
             for &(v, w) in &adj[u] {
-                debug_assert!(w >= 0, "tree_diameter_weighted requires non-negative weights");
+                debug_assert!(
+                    w >= 0,
+                    "tree_diameter_weighted requires non-negative weights"
+                );
                 if dist[v] == -1 {
                     dist[v] = dist[u] + w;
                     parent[v] = u;

@@ -42,7 +42,11 @@ pub fn frac_binary_search(
                 (c + k * a, d + k * b)
             };
             let f = Fraction::new(num as i64, den as i64);
-            if go_right { pred(f) } else { !pred(f) }
+            if go_right {
+                pred(f)
+            } else {
+                !pred(f)
+            }
         };
 
         let mut step = 1i128;
@@ -101,7 +105,10 @@ mod tests {
         let (lo, hi) = frac_binary_search(1000, |f| {
             (f.num as i128) * (f.num as i128) <= 2 * (f.den as i128) * (f.den as i128)
         });
-        assert_eq!(hi.num as i128 * lo.den as i128 - lo.num as i128 * hi.den as i128, 1);
+        assert_eq!(
+            hi.num as i128 * lo.den as i128 - lo.num as i128 * hi.den as i128,
+            1
+        );
         assert!(lo.den <= 1000 && hi.den <= 1000);
         assert!(lo.to_f64() < 2.0f64.sqrt() && 2.0f64.sqrt() < hi.to_f64());
     }
@@ -128,7 +135,10 @@ mod tests {
             for d in 1..=max_den {
                 let min_n = (lo.num * d) / lo.den + 1;
                 let max_n = (hi.num * d - 1) / hi.den;
-                assert!(min_n > max_n, "gap fraction exists for max_den={max_den}: lo={lo} hi={hi}");
+                assert!(
+                    min_n > max_n,
+                    "gap fraction exists for max_den={max_den}: lo={lo} hi={hi}"
+                );
             }
         }
     }

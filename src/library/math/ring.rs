@@ -13,7 +13,7 @@ pub trait Ring:
     + fmt::Display
 {
     fn zero() -> Self;
-    fn one()  -> Self;
+    fn one() -> Self;
 
     /// Binary exponentiation: `self^e` in O(log e) multiplications.
     fn pow(&self, mut e: u64) -> Self {
